@@ -22,6 +22,7 @@ export async function register(reg,name){
   const key=reg.replaceAll('/','-'),p={reg,regKey:key,name,email:user.email},b=F.writeBatch(db);
   b.set(ref('students',user.uid),p);b.set(ref('regs',key),{uid:user.uid});await b.commit();profile=p;
 }
+export async function rename(name){await F.updateDoc(ref('students',user.uid),{name});profile={...profile,name}}
 export async function submit(amt,phase,group,img){
   const e=F.doc(F.collection(db,'entries')),b=F.writeBatch(db);
   b.set(e,{uid:user.uid,reg:profile.reg,name:profile.name,amt,phase,group,status:'pending',at:Date.now()});
@@ -34,9 +35,9 @@ export async function decide(id,ok){
     const er=ref('entries',id),tr=ref('private','totals'),e=(await t.get(er)).data(),T=(await t.get(tr)).data()||{users:{},groups:{}};
     if(e.status!=='pending')return;
     if(ok){
-      const u=T.users[e.uid]||={name:e.name,v:0,d:0};u[e.phase]+=e.amt;
+      const u=T.users[e.uid]||={v:0,d:0};u.name=e.name;u.reg=e.reg;u[e.phase]+=e.amt;
       if(e.phase==='d')T.groups[e.group]=(T.groups[e.group]||0)+e.amt;
-      const rank=k=>Object.values(T.users).filter(u=>u[k]).sort((a,b)=>b[k]-a[k]).map(u=>({n:u.name,m:mask(u[k])}));
+      const rank=k=>Object.values(T.users).filter(u=>u[k]).sort((a,b)=>b[k]-a[k]||a.name.localeCompare(b.name)).map(u=>({n:u.name,r:u.reg,m:mask(u[k])}));
       const g=Object.entries(T.groups).sort((a,b)=>b[1]-a[1]),max=g[0]?.[1];
       const sum=Object.values(T.users).reduce((s,u)=>s+u.v+u.d,0);
       t.set(tr,T);

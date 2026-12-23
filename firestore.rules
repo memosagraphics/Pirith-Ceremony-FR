@@ -13,12 +13,19 @@ service cloud.firestore {
       allow read: if me(uid) || admin();
       allow create: if me(uid)
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.reg.replace('/', '-') == request.resource.data.regKey
         && getAfter(/databases/$(database)/documents/regs/$(request.resource.data.regKey)).data.uid == uid;
+      allow update: if me(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100;
       allow delete: if admin();
     }
     match /regs/{key} {
       allow create: if signed() && request.resource.data.uid == request.auth.uid
+        && (key.matches('MED-(00[1-9]|0[1-9][0-9]|1[0-8][0-9]|19[0-7])-36')
+          || key.matches('DEN-(00[1-9]|0[12][0-9]|030)-36')
+          || key.matches('HB(-[0-9]+)+'))
         && getAfter(/databases/$(database)/documents/students/$(request.auth.uid)).data.regKey == key;
       allow read, delete: if admin();
     }
