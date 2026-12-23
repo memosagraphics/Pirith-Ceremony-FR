@@ -1,10 +1,10 @@
-// ===== EDIT HERE (only this file and firestore.rules) =====
-// Firebase console > Project settings > Your apps > Web app > Config
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyAbYTcMus_xLMnOj2EoNKrhAgYKnkKZCEY",
+  authDomain: "pirith-ceremony.firebaseapp.com",
+  projectId: "pirith-ceremony",
+  storageBucket: "pirith-ceremony.firebasestorage.app",
+  messagingSenderId: "767790263340",
+  appId: "1:767790263340:web:93868acfd13647e7a53589"
 };
-// The Google account that confirms entries. Use the SAME address in firestore.rules.
+// EDIT HERE: the Gmail that confirms entries. Use the SAME address in firestore.rules.
 export const ADMIN_EMAIL = "your.email@gmail.com";
