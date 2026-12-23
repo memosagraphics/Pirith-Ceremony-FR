@@ -24,8 +24,8 @@ service cloud.firestore {
     match /regs/{key} {
       allow create: if signed() && request.resource.data.uid == request.auth.uid
         && (key.matches('MED-(00[1-9]|0[1-9][0-9]|1[0-8][0-9]|19[0-7])-36')
-          || key.matches('DEN-(00[1-9]|0[12][0-9]|030)-36')
-          || key.matches('HB(-[0-9]+)+'))
+          || key.matches('DEN-(0[1-9]|[12][0-9]|30)')
+          || key == 'HB-01')
         && getAfter(/databases/$(database)/documents/students/$(request.auth.uid)).data.regKey == key;
       allow read, delete: if admin();
     }

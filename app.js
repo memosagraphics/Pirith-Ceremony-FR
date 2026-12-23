@@ -10,7 +10,7 @@ const icon=p=>`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
 // Everyone on the list is shown: confirmed amounts first, then the rest A to Z.
 const everyone=r=>{const done=new Set(r.map(e=>e.r));return [...r,...Object.entries(ROSTER).filter(([k])=>!done.has(k)).map(([k,n])=>({n,r:k,m:'0'})).sort((a,b)=>a.n.localeCompare(b.n))]};
 const rows=r=>r.map((e,i)=>`<div class="row" data-n="${esc((e.n+' '+(e.r||'')).toLowerCase())}"><span>${i+1}. ${esc(e.n)}</span><b>Rs. ${e.m}</b></div>`).join('');
-const mid=v=>(v||'').replace(/\s/g,'').toUpperCase().replace(/^(MED|DEN)\/(\d{1,3})(\/36)?$/,(x,c,n)=>`${c}/${n.padStart(3,'0')}/36`);
+const mid=v=>(v||'').replace(/\s/g,'').toUpperCase().replace(/^(MED|DEN|HB)\/0*(\d{1,3})(\/36)?$/,(x,c,n)=>c=='MED'?`MED/${n.padStart(3,'0')}/36`:`${c}/${n.padStart(2,'0')}`);
 function home(){const s=board.total,next=s<1e6?1e6:s<125e4?125e4:15e5,from=next>1e6?next-25e4:0;
 const days=Math.max(0,Math.ceil((Date.parse(Date.now()<Date.parse('2027-01-05T00:00+05:30')?'2027-01-05T00:00+05:30':'2027-01-26T00:00+05:30')-Date.now())/864e5));
 const card=(img,href,t,d)=>`<div class="card"><img src="${img}" alt=""><div class="pad"><h3>${t}</h3><p>${d}</p><a class="btn go" href="#${href}">View board</a></div></div>`;
@@ -38,7 +38,7 @@ function translate(){const w=document.createTreeWalker(document.body,4);let n;wh
 async function send(){const val=i=>$(i)?.value.trim(),amt=Math.floor(+val('amt')),ph=val('ph'),g=ph=='d'?+val('g'):0,f=$('f').files[0],reg=mid(val('reg'));
 if(!(amt>0)||!f||(ph=='d'&&!g))throw Error('Add the amount, photo and group.');
 const img=await createImageBitmap(f),c=document.createElement('canvas'),z=Math.min(1,700/Math.max(img.width,img.height));c.width=img.width*z;c.height=img.height*z;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-if(!D.profile){if(!(ROSTER[reg]||/^HB(\/\d+)+$/.test(reg))||!(val('name')||ROSTER[reg]))throw Error('Enter a number from the batch list, like MED/181/36.');await D.register(reg,val('name')||ROSTER[reg]).catch(()=>{throw Error('That number is already taken. Contact the organiser.')})}
+if(!D.profile){if(!ROSTER[reg])throw Error('Enter a number from the batch list, like MED/181/36.');await D.register(reg,val('name')||ROSTER[reg]).catch(()=>{throw Error('That number is already taken. Contact the organiser.')})}
 await D.submit(amt,ph,g,c.toDataURL('image/jpeg',.6));await draw()}
 function share(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');x.fillStyle='#2a1605';x.fillRect(0,0,1080,1350);x.textAlign='center';
 [['Pirith Ceremony Fund',380,80],[D.profile?.name||D.user.displayName,650,68],['My goal: Rs. 5,000',830,86],['Please support our ceremony',1050,46]].forEach(([t,y,s])=>{x.fillStyle='#ffc24d';x.font=`bold ${s}px sans-serif`;x.fillText(t,540,y,960)});c.toBlob(b=>save('my-goal.png',b))}
