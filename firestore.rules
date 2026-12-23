@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    // EDIT HERE: same address as ADMIN_EMAIL in config.js
+    function admin() { return signed() && request.auth.token.email == 'your.email@gmail.com' && request.auth.token.email_verified; }
+    function me(uid) { return signed() && request.auth.uid == uid; }
+
+    match /public/{id} { allow read: if true; allow write: if admin(); }
+    match /private/{id} { allow read, write: if admin(); }
+
+    match /students/{uid} {
+      allow read: if me(uid) || admin();
+      allow create: if me(uid)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && getAfter(/databases/$(database)/documents/regs/$(request.resource.data.regKey)).data.uid == uid;
+      allow delete: if admin();
+    }
+    match /regs/{key} {
+      allow create: if signed() && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/students/$(request.auth.uid)).data.regKey == key;
+      allow read, delete: if admin();
+    }
+    match /entries/{id} {
+      allow read: if admin() || (signed() && resource.data.uid == request.auth.uid);
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['uid','reg','name','amt','phase','group','status','at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.name
+        && request.resource.data.reg == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.reg
+        && request.resource.data.amt is int && request.resource.data.amt > 0 && request.resource.data.amt <= 1000000
+        && request.resource.data.group is int
+        && ((request.resource.data.phase == 'v' && request.resource.data.group == 0)
+          || (request.resource.data.phase == 'd' && request.resource.data.group >= 1 && request.resource.data.group <= 18));
+      allow update: if admin();
+    }
+    match /proofs/{id} {
+      allow read: if admin();
+      allow create: if signed() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.img.size() < 400000
+        && getAfter(/databases/$(database)/documents/entries/$(id)).data.uid == request.auth.uid;
+    }
+  }
+}

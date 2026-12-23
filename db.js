@@ -1,0 +1,47 @@
+import {firebaseConfig,ADMIN_EMAIL} from './config.js';
+export const ready=!firebaseConfig.apiKey.startsWith('PASTE');
+let F,A,db,auth;export let user=null,profile=null;
+const V='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
+export async function init(changed){
+  if(!ready)return;
+  const [app,a,f]=await Promise.all(['app','auth','firestore'].map(n=>import(V+n+'.js')));
+  A=a;F=f;const x=app.initializeApp(firebaseConfig);auth=A.getAuth(x);db=F.getFirestore(x);
+  F.onSnapshot(F.doc(db,'public','board'),d=>changed(d.data()),console.error);
+  A.onAuthStateChanged(auth,async u=>{user=u;profile=u?(await F.getDoc(F.doc(db,'students',u.uid))).data()||null:null;changed()});
+}
+export const isAdmin=()=>user?.email===ADMIN_EMAIL;
+export const signIn=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider());
+export const signOut=()=>A.signOut(auth);
+const ref=(...p)=>F.doc(db,...p);
+const list=async(field,val)=>(await F.getDocs(F.query(F.collection(db,'entries'),F.where(field,'==',val)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
+export const myEntries=()=>list('uid',user.uid);
+export const pending=()=>list('status','pending');
+export const proof=async id=>(await F.getDoc(ref('proofs',id))).data()?.img;
+// First submission locks the name and number to this Google account.
+export async function register(reg,name){
+  const key=reg.replaceAll('/','-'),p={reg,regKey:key,name,email:user.email},b=F.writeBatch(db);
+  b.set(ref('students',user.uid),p);b.set(ref('regs',key),{uid:user.uid});await b.commit();profile=p;
+}
+export async function submit(amt,phase,group,img){
+  const e=F.doc(F.collection(db,'entries')),b=F.writeBatch(db);
+  b.set(e,{uid:user.uid,reg:profile.reg,name:profile.name,amt,phase,group,status:'pending',at:Date.now()});
+  b.set(ref('proofs',e.id),{uid:user.uid,img});await b.commit();
+}
+const mask=n=>{const s=Math.floor(n).toLocaleString('en-US');return s[0]+s.slice(1).replace(/\d/g,'X')+'.XX'};
+// Admin only. Exact totals stay private; only masked values go public.
+export async function decide(id,ok){
+  await F.runTransaction(db,async t=>{
+    const er=ref('entries',id),tr=ref('private','totals'),e=(await t.get(er)).data(),T=(await t.get(tr)).data()||{users:{},groups:{}};
+    if(e.status!=='pending')return;
+    if(ok){
+      const u=T.users[e.uid]||={name:e.name,v:0,d:0};u[e.phase]+=e.amt;
+      if(e.phase==='d')T.groups[e.group]=(T.groups[e.group]||0)+e.amt;
+      const rank=k=>Object.values(T.users).filter(u=>u[k]).sort((a,b)=>b[k]-a[k]).map(u=>({n:u.name,m:mask(u[k])}));
+      const g=Object.entries(T.groups).sort((a,b)=>b[1]-a[1]),max=g[0]?.[1];
+      const sum=Object.values(T.users).reduce((s,u)=>s+u.v+u.d,0);
+      t.set(tr,T);
+      t.set(ref('public','board'),{total:Math.floor(sum/1000)*1000,vac:rank('v'),area:rank('d'),groups:g.map(([n,a])=>({n:'Body group '+n,m:mask(a),w:Math.round(a/max*100)}))});
+    }
+    t.update(er,{status:ok?'ok':'rejected'});
+  });
+}
