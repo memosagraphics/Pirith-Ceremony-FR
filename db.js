@@ -28,8 +28,8 @@ export async function submit(amt,phase,group,img){
   b.set(e,{uid:user.uid,reg:profile.reg,name:profile.name,amt,phase,group,status:'pending',at:Date.now()});
   b.set(ref('proofs',e.id),{uid:user.uid,img});await b.commit();
 }
-const mask=n=>{const s=Math.floor(n).toLocaleString('en-US');return s[0]+s.slice(1).replace(/\d/g,'X')+'.XX'};
-// Admin only. Exact totals stay private; only masked values go public.
+const money=n=>Math.floor(n).toLocaleString('en-US');
+// Admin only. Leaderboards show exact confirmed amounts.
 export async function decide(id,ok){
   await F.runTransaction(db,async t=>{
     const er=ref('entries',id),tr=ref('private','totals'),e=(await t.get(er)).data(),T=(await t.get(tr)).data()||{users:{},groups:{}};
@@ -37,11 +37,11 @@ export async function decide(id,ok){
     if(ok){
       const u=T.users[e.uid]||={v:0,d:0};u.name=e.name;u.reg=e.reg;u[e.phase]+=e.amt;
       if(e.phase==='d')T.groups[e.group]=(T.groups[e.group]||0)+e.amt;
-      const rank=k=>Object.values(T.users).filter(u=>u[k]).sort((a,b)=>b[k]-a[k]||a.name.localeCompare(b.name)).map(u=>({n:u.name,r:u.reg,m:mask(u[k])}));
+      const rank=k=>Object.values(T.users).filter(u=>u[k]).sort((a,b)=>b[k]-a[k]||a.name.localeCompare(b.name)).map(u=>({n:u.name,r:u.reg,m:money(u[k])}));
       const g=Object.entries(T.groups).sort((a,b)=>b[1]-a[1]),max=g[0]?.[1];
       const sum=Object.values(T.users).reduce((s,u)=>s+u.v+u.d,0);
       t.set(tr,T);
-      t.set(ref('public','board'),{total:Math.floor(sum/1000)*1000,vac:rank('v'),area:rank('d'),groups:g.map(([n,a])=>({n:'Body group '+n,m:mask(a),w:Math.round(a/max*100)}))});
+      t.set(ref('public','board'),{total:Math.floor(sum/1000)*1000,vac:rank('v'),area:rank('d'),groups:g.map(([n,a])=>({n:'Body group '+n,m:money(a),w:Math.round(a/max*100)}))});
     }
     t.update(er,{status:ok?'ok':'rejected'});
   });
