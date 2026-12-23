@@ -1,16 +1,24 @@
 import {firebaseConfig,ADMIN_EMAIL} from './config.js';
 export const ready=!firebaseConfig.apiKey.startsWith('PASTE');
-let F,A,db,auth;export let user=null,profile=null;
+let F,A,db,auth;export let user=null,profile=null,authReady=false;
+let signedIn;
 const V='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
 export async function init(changed){
   if(!ready)return;
   const [app,a,f]=await Promise.all(['app','auth','firestore'].map(n=>import(V+n+'.js')));
   A=a;F=f;const x=app.initializeApp(firebaseConfig);auth=A.getAuth(x);db=F.getFirestore(x);
   F.onSnapshot(F.doc(db,'public','board'),d=>changed(d.data()),console.error);
-  A.onAuthStateChanged(auth,async u=>{user=u;profile=u?(await F.getDoc(F.doc(db,'students',u.uid))).data()||null:null;changed()});
+  A.onAuthStateChanged(auth,async u=>{
+    // Load the profile first, so the page never shows a half signed-in state.
+    let p=null;try{if(u)p=(await F.getDoc(F.doc(db,'students',u.uid))).data()||null}catch(e){console.error(e)}
+    user=u;profile=p;authReady=true;if(u)signedIn?.();changed();
+  });
 }
 export const isAdmin=()=>user?.email===ADMIN_EMAIL;
-export const signIn=()=>{const g=new A.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return A.signInWithPopup(auth,g)};
+export async function signIn(){
+  const g=new A.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});
+  const done=new Promise(r=>signedIn=r);await A.signInWithPopup(auth,g);await done;
+}
 export const signOut=()=>A.signOut(auth);
 const ref=(...p)=>F.doc(db,...p);
 const list=async(field,val)=>(await F.getDocs(F.query(F.collection(db,'entries'),F.where(field,'==',val)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
