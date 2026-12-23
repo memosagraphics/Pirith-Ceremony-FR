@@ -2,7 +2,8 @@ import * as D from './db.js';
 import {L,ICS} from './words.js';
 import {ROSTER} from './roster.js';
 const m=document.getElementById('m'),$=i=>document.getElementById(i);
-let board={total:0,vac:[],area:[],groups:[]},lang=+localStorage.getItem('pf-lang')||0;
+const EMPTY={total:0,vac:[],area:[],groups:[]};
+let board=EMPTY,lang=+localStorage.getItem('pf-lang')||0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>n.toLocaleString('en-US');
 const save=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
 const wave=c=>`<svg class="wave" style="color:${c}" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30C200 70 420 0 650 20s380 40 550 5V60H0Z"/></svg>`;
@@ -61,4 +62,5 @@ $('mb').onclick=()=>$('nv').classList.toggle('open');$('nv').onclick=e=>{if(e.ta
 $('lang').value=lang;$('lang').onchange=e=>{lang=+e.target.value;localStorage.setItem('pf-lang',lang);translate()};
 const enter=()=>{m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')};
 onhashchange=()=>{scrollTo(0,0);draw();enter()};
-D.init(data=>{if(data)board=data;if(!(data&&['#submit','#admin'].includes(location.hash)))draw()}).catch(console.error);draw();enter();
+// The saved board may be missing or partly empty, so fill in any gaps.
+D.init(data=>{if(data)board={...EMPTY,...data};if(!(data&&['#submit','#admin'].includes(location.hash)))draw()}).catch(console.error);draw();enter();
