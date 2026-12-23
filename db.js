@@ -10,7 +10,7 @@ export async function init(changed){
   A.onAuthStateChanged(auth,async u=>{user=u;profile=u?(await F.getDoc(F.doc(db,'students',u.uid))).data()||null:null;changed()});
 }
 export const isAdmin=()=>user?.email===ADMIN_EMAIL;
-export const signIn=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider());
+export const signIn=()=>{const g=new A.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return A.signInWithPopup(auth,g)};
 export const signOut=()=>A.signOut(auth);
 const ref=(...p)=>F.doc(db,...p);
 const list=async(field,val)=>(await F.getDocs(F.query(F.collection(db,'entries'),F.where(field,'==',val)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
