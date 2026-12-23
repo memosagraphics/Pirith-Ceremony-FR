@@ -7,4 +7,4 @@ export const firebaseConfig = {
   appId: "1:767790263340:web:93868acfd13647e7a53589"
 };
 // EDIT HERE: the Gmail that confirms entries. Use the SAME address in firestore.rules.
-export const ADMIN_EMAIL = "your.email@gmail.com";
+export const ADMIN_EMAIL = "chamiduwijayarathne@gmail.com";
