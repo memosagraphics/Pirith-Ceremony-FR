@@ -35,6 +35,8 @@ export async function submit(amt,phase,group,img){
   const e=F.doc(F.collection(db,'entries')),b=F.writeBatch(db);
   b.set(e,{uid:user.uid,reg:profile.reg,name:profile.name,amt,phase,group,status:'pending',at:Date.now()});
   b.set(ref('proofs',e.id),{uid:user.uid,img});await b.commit();
+  // Alert the admin's phone. No personal details are sent; a failed alert must not fail the submission.
+  fetch('https://ntfy.sh/pcfr-approvals-88e41c00cd41?title=Pirith+Fund&click=https%3A%2F%2Fpcfr.online%2F%23admin',{method:'POST',body:'New request waiting for approval',keepalive:true}).catch(()=>{});
 }
 const money=n=>Math.floor(n).toLocaleString('en-US');
 // Admin only. Leaderboards show exact confirmed amounts.
