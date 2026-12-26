@@ -9,7 +9,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>n.
 const save=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
 const wave=c=>`<svg class="wave" style="color:${c}" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30C200 70 420 0 650 20s380 40 550 5V60H0Z"/></svg>`;
 const icon=p=>`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
-const rows=r=>r.slice(0,20).map((e,i)=>`<div class="row rank"><i>${i+1}</i><span>${esc(e.n)}</span><b>Rs. ${e.m}</b></div>`).join('')||'<div class="card pad center"><p>No one is on the board yet.</p></div>';
+const rows=r=>r.map((e,i)=>`<div class="row rank${i<20?' top':''}"><i>${i+1}</i><span>${esc(e.n)}</span><b>Rs. ${e.m}</b></div>`).join('')||'<div class="card pad center"><p>No one is on the board yet.</p></div>';
 const thanks='<div class="card pad center thanks"><h3>Thank you 🙏</h3><p>To everyone who is giving and collecting for our Pirith ceremony, we are truly grateful.</p></div>';
 const busy=t=>{$('busy').hidden=!t;$('busyt').textContent=t||'';if(t)translate()};
 const loading='<div class="narrow center"><div class="spin"></div><p>Loading…</p></div>';

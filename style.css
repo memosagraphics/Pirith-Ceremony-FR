@@ -38,3 +38,4 @@ details{margin-top:14px}summary{cursor:pointer;padding:6px 0}details input{backg
 #msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:7;max-width:600px;margin:auto;padding:14px 18px;border-radius:14px;background:var(--hero);color:#fff3dc;border:1px solid var(--gold);text-align:center}#msg:empty{display:none}
 @media(prefers-reduced-motion:reduce){.enter{animation:none}}
 .faq{padding:6px 20px;margin-bottom:12px}.faq summary{font-weight:500;padding:12px 0}.faq p{margin:0 0 14px}
+.row.rank.top{border:1px solid var(--gold);background:linear-gradient(90deg,#ffc24d30,#ffc24d0a),var(--card)}.row.rank.top i{border:2px solid var(--gold);font-weight:700}.row.rank.top:nth-of-type(-n+3) i{background:var(--gold)}
