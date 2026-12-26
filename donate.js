@@ -10,7 +10,7 @@ let card=null,ref='',poster=null,mineRef='';
 // A student's own link carries ?ref=MED-181-36, so the donor has nothing to pick.
 const linked=()=>{const k=(new URLSearchParams(location.search).get('ref')||'').replaceAll('-','/');return ROSTER[k]?k:''};
 const linkFor=k=>location.origin+location.pathname+'?ref='+k.replaceAll('/','-')+'#donate';
-export const donatePage=()=>{const by=ref=linked();return `<h2>Donate</h2><p>Anyone can support our Pirith ceremony. No sign-in needed.</p>
+export const donatePage=()=>{const by=ref=linked();return `<div class="intro"><div class="lotus">🙏</div><h2>Donate</h2><p>Anyone can support our Pirith ceremony.</p><span>No sign-in needed</span></div>
 <div class="card pad gap"><h3>1. Transfer to this account</h3><p class="mut">${BANK.bank}</p><div class="acc">${BANK.no}</div><p>${BANK.name}</p><button class="wide" id="copy">Copy account number</button></div>
 <div class="card pad gap"><h3>2. Send us your slip</h3><label>Your name<input id="dname" maxlength="60" autocomplete="name"></label><label class="tick"><input id="dshow" type="checkbox" checked> Show my name in Well-wishers</label><label>Amount (Rs.)<input id="damt" type="number" min="1" inputmode="numeric"></label>
 ${by?`<div id="dby" class="row"><span>Invited by <b>${esc(ROSTER[by])}</b></span><button id="dchange">Change</button></div><br>`:''}<div id="dask"${by?' hidden':''}><label>Did someone from the faculty invite you?<select id="dinv"><option value="">No</option><option value="y">Yes</option></select></label><div id="dwho" hidden><label>Who invited you?<input id="dfind" placeholder="Type a name or number" autocomplete="off"></label><div id="dhits"></div></div></div>
