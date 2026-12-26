@@ -15,7 +15,7 @@ export const donatePage=()=>{const by=ref=linked();return `<h2>Donate</h2><p>Any
 <div class="card pad gap"><h3>2. Send us your slip</h3><label>Your name<input id="dname" maxlength="60" autocomplete="name"></label><label class="tick"><input id="dshow" type="checkbox" checked> Show my name in Well-wishers</label><label>Amount (Rs.)<input id="damt" type="number" min="1" inputmode="numeric"></label>
 ${by?`<div id="dby" class="row"><span>Invited by <b>${esc(ROSTER[by])}</b></span><button id="dchange">Change</button></div><br>`:''}<div id="dask"${by?' hidden':''}><label>Did someone from the faculty invite you?<select id="dinv"><option value="">No</option><option value="y">Yes</option></select></label><div id="dwho" hidden><label>Who invited you?<input id="dfind" placeholder="Type a name or number" autocomplete="off"></label><div id="dhits"></div></div></div>
 <label>Photo or screenshot of the slip<input id="dfile" type="file" accept="image/*"></label><button class="go wide" id="dsend">Submit slip</button></div>
-<div id="dcard"></div><h2>Well-wishers 🙏</h2><div id="wish"></div><br><p class="center"><a href="#invite">36th Batch student? Get your own donation link</a></p>`};
+<div id="dcard"></div><h2>Well-wishers 🙏</h2><div id="wish"></div><br><a class="row promo" href="#invite"><div><b>36th Batch student?</b><small>Get your own donation link and QR code</small></div><span>→</span></a>`};
 export function showWishers(){const box=$('wish');if(!box)return;
   const ok=D.wishers,have=new Set(ok.map(w=>w.id)),waiting=mine().filter(x=>x.show&&!have.has(x.id));
   const row=(n,tag)=>`<div class="row"><span>${esc(n)}</span>${tag}</div>`;
