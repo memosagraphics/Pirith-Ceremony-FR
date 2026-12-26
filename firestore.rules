@@ -12,7 +12,10 @@ service cloud.firestore {
     // Public donations: anyone may send one; only the admin can list or change them.
     match /donations/{id} {
       allow get: if true;
-      allow list, update, delete: if admin();
+      allow update, delete: if admin();
+      // A student may also list the confirmed donations they invited.
+      allow list: if admin() || (signed() && resource.data.status == 'ok'
+        && resource.data.ref == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.reg);
       allow create: if request.resource.data.keys().hasOnly(['name','show','amt','ref','status','at'])
         && request.resource.data.keys().hasAll(['name','show','amt','ref','status','at'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
