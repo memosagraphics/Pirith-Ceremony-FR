@@ -15,7 +15,7 @@ export const donatePage=()=>{const by=ref=linked();return `<div class="intro"><d
 <div class="card pad gap"><h3>2. Send us your slip</h3><label>Your name<input id="dname" maxlength="60" autocomplete="name"></label><label class="tick"><input id="dshow" type="checkbox" checked> Show my name in Well-wishers</label><label>Amount (Rs.)<input id="damt" type="number" min="1" inputmode="numeric"></label>
 ${by?`<div id="dby" class="row"><span>Invited by <b>${esc(ROSTER[by])}</b></span><button id="dchange">Change</button></div><br>`:''}<div id="dask"${by?' hidden':''}><label>Did someone from the faculty invite you?<select id="dinv"><option value="">No</option><option value="y">Yes</option></select></label><div id="dwho" hidden><label>Who invited you?<input id="dfind" placeholder="Type a name or number" autocomplete="off"></label><div id="dhits"></div></div></div>
 <label>Photo or screenshot of the slip<input id="dfile" type="file" accept="image/*"></label><button class="go wide" id="dsend">Submit slip</button></div>
-<div id="dcard"></div><h2>Well-wishers 🙏</h2><div id="wish"></div><br><a class="row promo" href="#invite"><div><b>36th Batch student?</b><small>Get your own donation link and QR code</small></div><span>→</span></a>`};
+<div id="dcard"></div><h2>Well-wishers 🙏</h2><div id="wish"></div>`};
 export function showWishers(){const box=$('wish');if(!box)return;
   const ok=D.wishers,have=new Set(ok.map(w=>w.id)),waiting=mine().filter(x=>x.show&&!have.has(x.id));
   const row=(n,tag)=>`<div class="row"><span>${esc(n)}</span>${tag}</div>`;
@@ -58,7 +58,7 @@ export async function send(){
   card.className='proof';$('dcard').firstChild.prepend(card);showWishers();$('dcard').scrollIntoView({behavior:'smooth'});
 }
 export function changeInviter(){ref='';$('dby').remove();$('dask').hidden=false}
-export const invitePage=()=>`<h2>My donation link</h2><p>Anyone who donates through your link is counted to your account once approved.</p>
+export const invitePage=()=>`<div class="intro"><div class="lotus">🔗</div><h2>My donation link</h2><p>Donations through your link count for you once approved.</p></div>
 <div class="card pad gap" id="ifind"${D.profile?' hidden':''}><label>Find your name<input id="ifq" placeholder="Type a name or number" autocomplete="off"></label><div id="ihits"></div></div><div id="iout"></div>`;
 export function showLink(k){
   if(!ROSTER[k])return;mineRef=k;const url=linkFor(k),name=(D.profile?.reg===k&&D.profile.name)||ROSTER[k];
