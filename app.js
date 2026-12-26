@@ -50,7 +50,6 @@ if(!(amt>0)||!f||(ph=='d'&&!g))throw Error('Add the amount, photo and group.');
 const img=await createImageBitmap(f),c=document.createElement('canvas'),z=Math.min(1,700/Math.max(img.width,img.height));c.width=img.width*z;c.height=img.height*z;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
 if(!D.profile){if(!ROSTER[reg])throw Error('Enter a number from the batch list, like MED/xxx/36, DEN/xx or HB/xxx.');await D.register(reg,val('name')||ROSTER[reg]).catch(x=>{throw Error('Could not register this number. It may already be taken. Contact the organiser. ('+x.code+')')})}
 await D.submit(amt,ph,g,c.toDataURL('image/jpeg',.6));await draw();if($('msg'))$('msg').textContent='Sent! Waiting for approval.'}
-[['Pirith Ceremony Fund',380,80],[D.profile?.name||D.user.displayName,650,68],['My goal: Rs. 5,000',830,86],['Please support our ceremony',1050,46]].forEach(([t,y,s])=>{x.fillStyle='#ffc24d';x.font=`bold ${s}px sans-serif`;x.fillText(t,540,y,960)});c.toBlob(b=>save('my-goal.png',b))}
 m.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const {ok,no,img,slip,dok,dno,ref,me}=b.dataset;
 if(ref)return N.pick(ref);if(me)return N.showLink(me);if(b.id=='dchange')return N.changeInviter();b.disabled=true;
 if($('msg'))$('msg').textContent='';
