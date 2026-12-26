@@ -46,3 +46,4 @@ a.row.promo{justify-content:space-between;border:1px solid var(--gold);backgroun
 .intro .lotus{width:60px;height:60px;margin:0 auto 10px;border-radius:50%;display:grid;place-content:center;font-size:30px;background:#ffc24d26;border:1px solid var(--gold)}
 .intro h2{font-size:38px;font-weight:700;color:var(--gold);margin:0 0 4px}.intro p{margin:0 auto 14px;max-width:280px;font-size:18px;line-height:1.4}
 .intro span{display:inline-block;font-size:13px;padding:4px 14px;border-radius:20px;background:#ffffff1f}
+.holder{margin-bottom:14px}.holder b{display:block;font-size:18px}.holder small{display:block;font-size:14px;color:var(--mut)}
