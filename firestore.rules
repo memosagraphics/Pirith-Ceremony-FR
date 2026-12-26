@@ -9,6 +9,25 @@ service cloud.firestore {
     match /public/{id} { allow read: if true; allow write: if admin(); }
     match /private/{id} { allow read, write: if admin(); }
 
+    // Public donations: anyone may send one; only the admin can list or change them.
+    match /donations/{id} {
+      allow get: if true;
+      allow list, update, delete: if admin();
+      allow create: if request.resource.data.keys().hasOnly(['name','show','amt','ref','status','at'])
+        && request.resource.data.keys().hasAll(['name','show','amt','ref','status','at'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.show is bool
+        && request.resource.data.amt is int && request.resource.data.amt > 0 && request.resource.data.amt <= 1000000
+        && request.resource.data.ref is string && request.resource.data.ref.size() <= 20
+        && request.resource.data.status == 'pending' && request.resource.data.at is int;
+    }
+    match /slips/{id} {
+      allow read, delete: if admin();
+      allow create: if request.resource.data.keys().hasOnly(['img'])
+        && request.resource.data.img is string && request.resource.data.img.size() < 400000
+        && !exists(/databases/$(database)/documents/donations/$(id))
+        && existsAfter(/databases/$(database)/documents/donations/$(id));
+    }
     match /students/{uid} {
       allow read: if me(uid) || admin();
       allow create: if me(uid)
