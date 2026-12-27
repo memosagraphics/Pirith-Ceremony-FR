@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
     // EDIT HERE: same addresses as ADMIN_EMAILS in config.js
-    function admin() { return signed() && request.auth.token.email in ['chamiduwijayarathne@gmail.com', 'chamathlakvi1123@gmail.com'] && request.auth.token.email_verified; }
+    function admin() { return signed() && request.auth.token.email in ['chamiduwijayarathne@gmail.com', 'chamath.lakvi1234@gmail.com'] && request.auth.token.email_verified; }
     function me(uid) { return signed() && request.auth.uid == uid; }
 
     match /public/{id} { allow read: if true; allow write: if admin(); }
