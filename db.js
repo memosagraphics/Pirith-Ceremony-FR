@@ -1,4 +1,4 @@
-import {firebaseConfig,ADMIN_EMAIL} from './config.js';
+import {firebaseConfig,ADMIN_EMAILS} from './config.js';
 import {ROSTER} from './roster.js';
 export let wishers=[];
 const ALERT='https://ntfy.sh/pcfr-approvals-88e41c00cd41?title=Pirith+Fund&click=https%3A%2F%2Fpcfr.online%2F%23admin';
@@ -18,7 +18,7 @@ export async function init(changed){
     user=u;profile=p;authReady=true;if(u)signedIn?.();changed();
   });
 }
-export const isAdmin=()=>user?.email===ADMIN_EMAIL;
+export const isAdmin=()=>ADMIN_EMAILS.includes(user?.email);
 export async function signIn(){
   const g=new A.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});
   const done=new Promise(r=>signedIn=r);await A.signInWithPopup(auth,g);await done;
