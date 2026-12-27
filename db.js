@@ -67,7 +67,7 @@ function boardFrom(T){
     return Object.values(by).filter(u=>u[k]).sort((a,b)=>b[k]-a[k]||a.name.localeCompare(b.name)).map(u=>({n:u.name,r:u.reg||'',m:money(u[k])}))};
   const g=Object.entries(T.groups).sort((a,b)=>b[1]-a[1]),max=g[0]?.[1];
   const sum=Object.values(T.users).reduce((s,u)=>s+u.v+u.d,0)+(T.extra||0);
-  return {total:Math.floor(sum/1000)*1000,vac:rank('v'),area:rank('d'),groups:g.map(([n,a])=>({n:'Body group '+n,m:money(a),w:Math.round(a/max*100)}))};
+  return {total:Math.floor(sum),vac:rank('v'),area:rank('d'),groups:g.map(([n,a])=>({n:'Body group '+n,m:money(a),w:Math.round(a/max*100)}))};
 }
 export async function decideDonation(id,ok){
   await F.runTransaction(db,async t=>{

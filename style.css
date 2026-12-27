@@ -47,3 +47,4 @@ details{margin-top:14px}summary{cursor:pointer;padding:6px 0}details input{backg
 .intro span{display:inline-block;font-size:13px;padding:4px 14px;border-radius:20px;background:#f59f0026}
 .holder{margin-bottom:14px}.holder b{display:block;font-size:18px}.holder small{display:block;font-size:14px;color:var(--mut)}
 .only{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:#f59f0026;font-size:15px}.only a{color:inherit;font-weight:700}
+.tally{display:flex;gap:10px;margin:12px 0}.tally div{flex:1;padding:12px 14px;border-radius:14px;background:#f59f0021}.tally span{display:block;font-size:13px;color:var(--mut)}.tally b{display:block;font-size:20px}
