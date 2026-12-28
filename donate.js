@@ -2,7 +2,7 @@
 import * as D from './db.js';
 import {ROSTER} from './roster.js';
 import {qrCanvas} from './qr.js';
-const BANK={bank:'HNB (Hatton National Bank)',name:'Chamidu Wijayarathna',no:'061020463985'};
+const BANK={bank:"People's Bank",name:'Chamidu Wijayarathna',no:'313200100026126'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),$=i=>document.getElementById(i);
 const mine=()=>{try{return JSON.parse(localStorage.getItem('pf-don'))||[]}catch{return []}};
 const keep=a=>{try{localStorage.setItem('pf-don',JSON.stringify(a.slice(-10)))}catch{}};
