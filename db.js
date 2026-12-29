@@ -46,20 +46,18 @@ const money=n=>Math.floor(n).toLocaleString('en-US');
 // Admin only. Leaderboards show exact confirmed amounts.
 let onWishers;export const watchWishers=fn=>onWishers=fn;
 const alertAdmin=msg=>fetch(ALERT,{method:'POST',body:msg,keepalive:true}).catch(()=>{});
-export async function donate(d,img){
-  const r=F.doc(F.collection(db,'donations')),b=F.writeBatch(db);
-  b.set(r,{...d,status:'pending',at:Date.now()});b.set(ref('slips',r.id),{img});await b.commit();
-  alertAdmin('New donation slip waiting for approval');return r.id;
+export async function donate(d){
+  const r=await F.addDoc(F.collection(db,'donations'),{...d,status:'pending',at:Date.now()});
+  alertAdmin('New donation pledge');return r.id;
 }
 export const donationStatus=async id=>(await F.getDoc(ref('donations',id))).data()?.status;
-// Confirmed donations that named this student as the inviter.
+// Pledged and confirmed donations that named this student as the inviter.
 export async function invited(){
   if(!profile)return [];
-  try{return (await F.getDocs(F.query(F.collection(db,'donations'),F.where('ref','==',profile.reg),F.where('status','==','ok')))).docs.map(d=>d.data()).sort((a,b)=>b.at-a.at)}
+  try{return (await F.getDocs(F.query(F.collection(db,'donations'),F.where('ref','==',profile.reg),F.where('status','in',['ok','pending'])))).docs.map(d=>d.data()).sort((a,b)=>b.at-a.at)}
   catch(e){console.error(e);return []}
 }
 export const pendingDonations=async()=>(await F.getDocs(F.query(F.collection(db,'donations'),F.where('status','==','pending')))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
-export const slip=async id=>(await F.getDoc(ref('slips',id))).data()?.img;
 // Public leaderboards and total, built from the private totals.
 function boardFrom(T){
   // One row per student: their own entries and donations they invited are added together.
