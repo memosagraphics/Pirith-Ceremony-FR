@@ -12,7 +12,7 @@ let card=null,ref='',poster=null,mineRef='';
 const linked=()=>{const k=(new URLSearchParams(location.search).get('ref')||'').replaceAll('-','/');return ROSTER[k]?k:''};
 const linkFor=k=>location.origin+location.pathname+'?ref='+k.replaceAll('/','-')+'#donate';
 export const donatePage=()=>{const by=ref=linked();return `<div class="intro"><div class="lotus">🙏</div><h2>Donate</h2><p>Anyone can support our Pirith ceremony.</p><span>No sign-in needed</span></div>
-<div class="card pad gap"><h3>How it works</h3><p>1. Fill in this form.<br>2. Hand the money to the student who invited you, <b>within one week</b>.</p></div>
+<div class="card pad gap"><h3>How it works</h3><p>1. Fill in this form.<br>2. Hand over the money, or bank transfer it, to the student who invited you <b>within one week</b>.</p></div>
 <div class="card pad gap"><h3>Your donation</h3><label>Your name<input id="dname" maxlength="60" autocomplete="name"></label><label class="tick"><input id="dshow" type="checkbox" checked> Show my name in Well-wishers</label><label>Amount (Rs.)<input id="damt" type="number" min="1" inputmode="numeric"></label>
 ${by?`<div id="dby" class="row"><span>Invited by <b>${esc(ROSTER[by])}</b></span><button id="dchange">Change</button></div><br>`:''}<div id="dask"${by?' hidden':''}><label>Who invited you?<input id="dfind" placeholder="Type a name or number" autocomplete="off"></label><div id="dhits"></div></div>
 <button class="go wide" id="dsend">Confirm my donation</button></div>
@@ -35,7 +35,7 @@ export function donateInput(t){
 export function pick(k){ref=k;$('dfind').value=ROSTER[k]+' ('+k+')';$('dhits').innerHTML=''}
 function thankCard(name,amt,to,by){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
   x.fillStyle='#2a1605';x.fillRect(0,0,1080,1350);x.strokeStyle='#ffc24d';x.lineWidth=6;x.strokeRect(40,40,1000,1270);x.textAlign='center';
-  [['🙏',260,120,'#ffc24d'],['Thank you',440,100,'#ffc24d'],[name,580,70,'#fff3dc'],['for your generous support of',690,44,'#dcc097'],['Rs. '+amt.toLocaleString('en-US'),840,120,'#ffc24d'],['Pirith Ceremony Fund',960,56,'#fff3dc'],['Please hand it over to',1070,36,'#dcc097'],[to,1125,44,'#ffc24d'],['by '+by,1180,36,'#fff3dc'],['36th Batch, FMS, USJ',1245,32,'#dcc097'],['A note of appreciation, not a payment receipt',1290,26,'#dcc097']]
+  [['🙏',260,120,'#ffc24d'],['Thank you',440,100,'#ffc24d'],[name,580,70,'#fff3dc'],['for your generous support of',690,44,'#dcc097'],['Rs. '+amt.toLocaleString('en-US'),840,120,'#ffc24d'],['Pirith Ceremony Fund',960,56,'#fff3dc'],['Please hand over or bank transfer to',1070,36,'#dcc097'],[to,1125,44,'#ffc24d'],['by '+by,1180,36,'#fff3dc'],['36th Batch, FMS, USJ',1245,32,'#dcc097'],['A note of appreciation, not a payment receipt',1290,26,'#dcc097']]
   .forEach(([t,y,s,col])=>{x.fillStyle=col;x.font=`bold ${s}px sans-serif`;x.fillText(t,540,y,940)});return c}
 export async function send(){
   const name=$('dname').value.trim(),show=$('dshow').checked,amt=Math.floor(+$('damt').value),by=$('dask').hidden?linked():ref;
@@ -48,7 +48,7 @@ export async function send(){
   card=thankCard(name,amt,to,date);
   for(const i of ['dname','damt','dfind'])$(i).value='';
   ref=$('dask').hidden?by:'';
-  $('dcard').innerHTML=`<div class="card pad center gap thanks"><h3>Thank you, ${esc(name)}!</h3><p>Please hand <b>Rs. ${amt.toLocaleString('en-US')}</b> to <b>${esc(to)}</b> by <b>${date}</b>.</p><button class="go wide" id="dsave">Save my thank-you card</button></div>`;
+  $('dcard').innerHTML=`<div class="card pad center gap thanks"><h3>Thank you, ${esc(name)}!</h3><p>Please hand over or bank transfer <b>Rs. ${amt.toLocaleString('en-US')}</b> to <b>${esc(to)}</b> by <b>${date}</b>.</p><button class="go wide" id="dsave">Save my thank-you card</button></div>`;
   card.className='proof';$('dcard').firstChild.prepend(card);showWishers();$('dcard').scrollIntoView({behavior:'smooth'});
 }
 export function changeInviter(){ref='';$('dby').remove();$('dask').hidden=false}
