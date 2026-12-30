@@ -22,8 +22,8 @@ export function adminTools(box,{save,mid,redraw}){
   const msg=box.querySelector('#msg'),approve=document.createElement('div'),tools=document.createElement('div'),bar=document.createElement('div');
   let n=box.querySelector('h2');
   while(n&&n!==msg){const next=n.nextSibling;approve.append(n);n=next}
-  bar.className='tabs';
-  bar.innerHTML=[['approve','Approve'],['people','People'],['overdue','Overdue'],['expenses','Expenses'],['reports','Reports']].map(([k,t])=>`<button data-tab="${k}">${t}</button>`).join('');
+  bar.className='tabs';approve.className=tools.className='adm';
+  bar.innerHTML=[['approve','Approve','✅'],['people','People','👥'],['overdue','Overdue','⏰'],['expenses','Expenses','🧾'],['reports','Reports','📊']].map(([k,t,i])=>`<button data-tab="${k}"><i aria-hidden="true">${i}</i>${t}</button>`).join('');
   msg.before(bar,approve,tools);
 
   let cache,dirty=false,query='';
@@ -51,7 +51,7 @@ export function adminTools(box,{save,mid,redraw}){
     },
     async expenses(){
       const list=(await D.expenses()).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
-      return [`<div class="card pad gap"><p class="mut">Total spent</p><div class="big">${rs(total(list))}</div>
+      return [`<div class="card pad gap stat-hero"><p class="mut">Total spent</p><div class="big">${rs(total(list))}</div>
         <details><summary>Add an expense</summary><label>Date<input id="ad-date" type="date" value="${today()}"></label><label>What was it for?<input id="ad-what" maxlength="120"></label><label>Amount (Rs.)<input id="ad-amt" type="number" min="1" inputmode="numeric"></label><label>Receipt photo (optional)<input id="ad-file" type="file" accept="image/*"></label><button class="go wide" data-act="add">Save expense</button></details></div>
         ${list.map(x=>`<div class="card pad line"><div class="row"><span>${esc(x.what)}<br><small class="mut">${esc(x.date)} · ${esc(x.by)}</small></span><b>${rs(x.amt)}</b></div><div class="actions">${x.receipt?`<button class="small" data-act="receipt" data-id="${esc(x.id)}">Show receipt</button>`:''}<button class="small" data-act="delete" data-id="${esc(x.id)}">Delete</button></div></div>`).join('')}
         ${list.length?'<button class="wide" data-act="csvx">Download expenses (CSV)</button>':''}`,list];
@@ -59,8 +59,8 @@ export function adminTools(box,{save,mid,redraw}){
     async reports(){
       const [all,ex,log]=await Promise.all([records(),D.expenses(),D.adminLog()]);
       const ok=all.filter(r=>r.status=='ok'),got=total(ok),spent=total(ex);
-      return [`<div class="card pad gap"><p class="mut">Real confirmed total (admins only)</p><div class="big">${rs(got)}</div><p>Still pending: ${rs(total(all.filter(r=>r.status=='pending')))}<br>Spent: ${rs(spent)}<br>Left after expenses: <b>${rs(got-spent)}</b></p></div>
-        <button class="go wide gap" data-act="csv">All records (CSV)</button><button class="wide gap" data-act="students">Collected by student (CSV)</button><button class="wide gap" data-act="groups">Collected by body group (CSV)</button>
+      return [`<div class="card pad gap stat-hero"><p class="mut">Real confirmed total (admins only)</p><div class="big">${rs(got)}</div><div class="tally"><div><span>Still pending</span><b>${rs(total(all.filter(r=>r.status=='pending')))}</b></div><div><span>Spent</span><b>${rs(spent)}</b></div></div><p>Left after expenses: <b>${rs(got-spent)}</b></p></div>
+        <p class="group">Downloads</p>${[['csv','All records'],['students','Collected by student'],['groups','Collected by body group']].map(([a,t])=>`<button class="dl" data-act="${a}"><span>${t}<small>CSV file</small></span><i aria-hidden="true">↓</i></button>`).join('')}
         <details><summary>Change history (${log.length})</summary>${[...log].reverse().slice(0,30).map(l=>`<div class="card pad line"><p>${esc(l.what)}</p><p class="mut">${when(l.at)} · ${esc(l.by)}</p></div>`).join('')||'<p class="mut">No changes yet.</p>'}${log.length?'<button class="wide" data-act="csvlog">Download history (CSV)</button>':''}</details>`,log];
     }
   };
@@ -78,6 +78,8 @@ export function adminTools(box,{save,mid,redraw}){
     const my=++turn;
     bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==tab));
     approve.hidden=tab!='approve';tools.hidden=tab=='approve';
+    // Restart the fade each time a tab opens.
+    for(const x of [approve,tools]){x.classList.remove('adm');void x.offsetWidth;x.classList.add('adm')}
     if(tab=='approve')return;
     tools.innerHTML='<div class="spin"></div>';
     try{
