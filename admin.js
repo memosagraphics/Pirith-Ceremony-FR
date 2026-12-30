@@ -23,7 +23,7 @@ export function adminTools(box,{save,mid,redraw}){
   let n=box.querySelector('h2');
   while(n&&n!==msg){const next=n.nextSibling;approve.append(n);n=next}
   bar.className='tabs';approve.className=tools.className='adm';
-  bar.innerHTML=[['approve','Approve','✅'],['people','People','👥'],['overdue','Overdue','⏰'],['expenses','Expenses','🧾'],['reports','Reports','📊']].map(([k,t,i])=>`<button data-tab="${k}"><i aria-hidden="true">${i}</i>${t}</button>`).join('');
+  bar.innerHTML=[['approve','Approve','M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z'],['people','People','M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4'],['overdue','Overdue','M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2'],['expenses','Expenses','M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6M9 12h6'],['reports','Reports','M5 21V11M12 21V4M19 21v-7']].map(([k,t,i])=>`<button data-tab="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg>${t}</button>`).join('');
   msg.before(bar,approve,tools);
 
   let cache,dirty=false,query='';
@@ -47,7 +47,7 @@ export function adminTools(box,{save,mid,redraw}){
         const who=ROSTER[reg]||reg;
         const text=`Hi ${who}, a reminder about the Pirith ceremony fund. These pledges made through you are past one week:\n${a.map(r=>`- ${r.name}: ${rs(r.amt)} (pledged ${day(r.at)})`).join('\n')}\nPlease collect and hand over, or let me know if a pledge was cancelled. Thank you!`;
         return `<div class="card pad gap"><b>${esc(who)}</b><p class="mut">${esc(reg)}</p>${a.map(r=>`<p>${esc(r.name)}: <b>${rs(r.amt)}</b> <span class="mut">due ${day(r.at+WEEK)}</span></p>`).join('')}<div class="actions"><button class="go" data-act="copy" data-text="${esc(text)}">Copy reminder</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a></div></div>`;
-      }).join('')||'<div class="card pad center"><p>No overdue pledges. 🎉</p></div>'];
+      }).join('')||'<div class="card pad center"><p>No overdue pledges.</p></div>'];
     },
     async expenses(){
       const list=(await D.expenses()).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
