@@ -12,6 +12,7 @@ let board=EMPTY,lang=+localStorage.getItem('pf-lang')||0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=n=>n.toLocaleString('en-US');
 
+// Progressive deduction calculation for the admin dashboard.
 function calculateAdjustedProgress(total){
   let remaining=Math.max(0,Number(total)||0);
   let adjusted=0;
@@ -23,9 +24,7 @@ function calculateAdjustedProgress(total){
     remaining-=amount;
   }
 
-  if(remaining>0){
-    adjusted+=remaining*0.76;
-  }
+  if(remaining>0)adjusted+=remaining*0.76;
 
   return Math.floor(adjusted);
 }
@@ -59,10 +58,7 @@ let seq=0;
 const mid=v=>(v||'').replace(/\s/g,'').toUpperCase().replace(/^BSC\//,'').replace(/^(MED|DEN|HB)\/0*(\d{1,4})(\/36)?$/,(x,c,n)=>c=='MED'?`MED/${n.padStart(3,'0')}/36`:`${c}/${n.padStart(c=='DEN'?4:2,'0')}`);
 
 function home(){
-  const actual=Number(board.total)||0;
-  const adjusted=calculateAdjustedProgress(actual);
-  const target=1000000;
-  const remaining=Math.max(0,target-adjusted);
+  const s=board.total,next=s<1e6?1e6:s<125e4?125e4:15e5;
 
   const days=Math.max(0,Math.ceil((Date.parse(Date.now()<Date.parse('2027-01-05T00:00+05:30')?'2027-01-05T00:00+05:30':'2027-01-26T00:00+05:30')-Date.now())/864e5));
 
@@ -70,9 +66,9 @@ function home(){
 
   return `<section class="hero"><p>Faculty of Medical Sciences, USJ</p><h1>Together for our Pirith ceremony</h1><p>About 228 students from Medical Sciences, Dental Sciences and Human Biology, raising funds together.</p><div><a class="btn go" href="#submit">Submit</a> <a class="btn" href="#donate">Donate</a></div></section>${wave('var(--band)')}
 
-<section class="sec band"><div class="cols"><div class="stat">${icon('M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c0-9 14-9 14 0M17 4a4 4 0 0 1 0 7M18 14c3 1 4 3 4 7')}<br>About 228 students</div><div class="stat">${icon('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 12h.1')}<br>Rs. 1,000,000 target</div><div class="stat">${icon('M5 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM7 8l4 7M17 8l-4 7M8 6h8')}<br>18 body groups</div></div></section>${wave('var(--cream)')}
+<section class="sec band"><div class="cols"><div class="stat">${icon('M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c0-9 14-9 14 0M17 4a4 4 0 0 1 0 7M18 14c3 1 4 3 4 7')}<br>About 228 students</div><div class="stat">${icon('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 12h.1')}<br>Rs. 1,000,000 minimum goal</div><div class="stat">${icon('M5 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM7 8l4 7M17 8l-4 7M8 6h8')}<br>18 body groups</div></div></section>${wave('var(--cream)')}
 
-<section class="sec cream"><div class="cols split"><div><h2>Our fundraising target</h2><div class="big">Rs. ${num(target)}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,adjusted/target*100))}%"></i></div><div class="tally"><div><span>Actual approved collection</span><b>Rs. ${num(actual)}</b></div><div><span>Adjusted progress</span><b>Rs. ${num(adjusted)}</b></div><div><span>Remaining to target</span><b>Rs. ${num(remaining)}</b></div></div><p class="mut">Adjusted progress is calculated using the progressive deduction schedule. It is a progress calculation, not the actual cash collected.</p></div><img loading="lazy" decoding="async" src="photo3.jpg" alt="Offerings to the monks"></div></section>${wave('var(--page)')}
+<section class="sec cream"><div class="cols split"><div><h2>${s<1e6?'Our target':'Our next target'}</h2><div class="big">Rs. ${num(next)}</div><div class="bar"><i style="width:${s?Math.max(2,Math.min(100,s/next*100)):0}%"></i></div><div class="tally"><div><span>Collected so far</span><b>Rs. ${num(s)}</b></div><div><span>Still to collect</span><b>Rs. ${num(Math.max(0,next-s))}</b></div></div><p><b>Rs. 1,000,000 is our minimum, not our limit.</b></p><p class="mut">Stretch goals: Rs. 1,250,000 and Rs. 1,500,000.</p></div><img loading="lazy" decoding="async" src="photo3.jpg" alt="Offerings to the monks"></div></section>${wave('var(--page)')}
 
 <section class="sec"><div class="cols">${card('photo2.jpg','vac','Vacation','Phase 1: collections from relatives and neighbours.')}${card('photo3.jpg','area','Area visits','Phase 2: your own total from designated areas.')}${card('photo1.jpg','groups','Body group race','18 groups climbing together.')}</div></section>
 
@@ -128,18 +124,18 @@ async function draw(){
       D.pendingDonations()
     ]);
 
-    // Phase totals are taken from the existing public leaderboard data.
+    const adjusted=calculateAdjustedProgress(board.total);
+
     const vacation=board.vac.reduce((s,x)=>s+(Number(String(x.m).replace(/,/g,''))||0),0);
     const area=board.area.reduce((s,x)=>s+(Number(String(x.m).replace(/,/g,''))||0),0);
-    const actual=Number(board.total)||0;
 
     page(`
       <h2>Financial overview</h2>
 
       <div class="card pad gap">
-        <p class="mut">Actual approved collection</p>
-        <div class="big">Rs. ${num(actual)}</div>
-        <p class="mut">This is the actual approved amount. No progressive deductions are applied to the admin total.</p>
+        <p class="mut">Calculated progress after progressive deductions</p>
+        <div class="big">Rs. ${num(adjusted)}</div>
+        <p class="mut">This figure uses the progressive deduction schedule. It is a calculated progress figure, not the actual cash collected.</p>
 
         <div class="row">
           <span>Phase 1: Vacation</span>
