@@ -12,6 +12,43 @@ let board=EMPTY,lang=+localStorage.getItem('pf-lang')||0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=n=>n.toLocaleString('en-US');
 
+// Translation function using the existing words.js dictionary.
+const originalText=new WeakMap();
+
+function translate(){
+  const walker=document.createTreeWalker(
+    document.body,
+    NodeFilter.SHOW_TEXT
+  );
+
+  let node;
+
+  while((node=walker.nextNode())){
+    const parent=node.parentElement;
+
+    if(!parent||['SCRIPT','STYLE'].includes(parent.tagName))continue;
+
+    if(!originalText.has(node)){
+      originalText.set(node,node.nodeValue);
+    }
+
+    const original=originalText.get(node);
+    const trimmed=original.trim();
+
+    if(!trimmed)continue;
+
+    const translated=lang===0
+      ? trimmed
+      : (L[trimmed]?.[lang-1]||trimmed);
+
+    const start=original.match(/^\s*/)[0];
+    const end=original.match(/\s*$/)[0];
+
+    node.nodeValue=start+translated+end;
+  }
+}
+
+// Progressive deduction calculation.
 function calculateAdjustedProgress(total){
   let remaining=Math.max(0,Number(total)||0);
   let adjusted=0;
@@ -132,31 +169,14 @@ async function draw(){
 
     page(`
       <h2>Financial overview</h2>
-
       <div class="card pad gap">
         <p class="mut">Calculated progress after progressive deductions</p>
         <div class="big">Rs. ${num(adjusted)}</div>
         <p class="mut">This is the calculated progress figure using the progressive deduction schedule.</p>
-
-        <div class="row">
-          <span>Phase 1: Vacation</span>
-          <b>Rs. ${num(vacation)}</b>
-        </div>
-
-        <div class="row">
-          <span>Phase 2: Area visits</span>
-          <b>Rs. ${num(area)}</b>
-        </div>
-
-        <div class="row">
-          <span>Pending student submissions</span>
-          <b>${num(w.length)}</b>
-        </div>
-
-        <div class="row">
-          <span>Pending donation pledges</span>
-          <b>${num(dn.length)}</b>
-        </div>
+        <div class="row"><span>Phase 1: Vacation</span><b>Rs. ${num(vacation)}</b></div>
+        <div class="row"><span>Phase 2: Area visits</span><b>Rs. ${num(area)}</b></div>
+        <div class="row"><span>Pending student submissions</span><b>${num(w.length)}</b></div>
+        <div class="row"><span>Pending donation pledges</span><b>${num(dn.length)}</b></div>
       </div>
 
       <h2>Donation pledges (${dn.length})</h2>
@@ -393,7 +413,6 @@ onhashchange=()=>{
   enter();
 };
 
-// The saved board may be missing or partly empty, so fill in any gaps.
 D.init(data=>{
   if(data)board={...EMPTY,...data};
 
