@@ -4,6 +4,7 @@ import {L,ICS} from './words.js';
 import {ROSTER} from './roster.js';
 import {FAQ} from './faq.js';
 import * as N from './donate.js';
+import {adminTools} from './admin.js';
 
 const m=document.getElementById('m'),$=i=>document.getElementById(i);
 const EMPTY={total:0,vac:[],area:[],groups:[]};
@@ -207,6 +208,7 @@ async function draw(){
         </div>
       </div>`).join('')}
     `);
+    if(my==seq)adminTools(m.querySelector('.narrow'),save);
   }
 
   else if(v=='tier'){

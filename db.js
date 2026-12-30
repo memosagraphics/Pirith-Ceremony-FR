@@ -95,3 +95,10 @@ export async function decide(id,ok){
     t.update(er,{status:ok?'ok':'rejected'});
   });
 }
+
+// Admin only: every submission and pledge, for the audit.
+export async function allRecords(){
+  const get=async n=>(await F.getDocs(F.collection(db,n))).docs.map(d=>d.data());
+  const [entries,donations]=await Promise.all([get('entries'),get('donations')]);
+  return {entries,donations};
+}
