@@ -47,3 +47,6 @@ details{margin-top:14px}summary{cursor:pointer;padding:6px 0}details input{backg
 .only{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:#f59f0026;font-size:15px}.only a{color:inherit;font-weight:700}
 .tally{display:flex;gap:10px;margin:12px 0}.tally div{flex:1;padding:12px 14px;border-radius:14px;background:#f59f0021}.tally span{display:block;font-size:13px;color:var(--mut)}.tally b{display:block;font-size:20px}
 label.tick{display:flex;gap:10px;align-items:center;margin-bottom:16px;font-weight:400}label.tick input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--gold)}.hit{display:block;width:100%;text-align:left;border-radius:14px;margin-bottom:8px}.hit small{display:block;color:var(--mut)}canvas.proof{display:block;width:100%;height:auto;margin-bottom:14px;border-radius:12px}.hero .btn:not(.go){background:transparent;color:#fff3dc;border-color:#fff3dc88}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.tabs button{flex:1 1 90px;padding:10px 8px}.tabs button[aria-selected=true]{background:var(--gold);color:#2a1605;border-color:var(--gold);font-weight:700}
+.small{font-size:14px;padding:6px 14px}.pad.line{padding:14px 18px;margin-bottom:10px}.pad.line p{margin:0}

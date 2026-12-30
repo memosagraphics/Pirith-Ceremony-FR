@@ -98,7 +98,78 @@ export async function decide(id,ok){
 
 // Admin only: every submission and pledge, for the audit.
 export async function allRecords(){
-  const get=async n=>(await F.getDocs(F.collection(db,n))).docs.map(d=>d.data());
+  const get=async n=>(await F.getDocs(F.collection(db,n))).docs.map(d=>({id:d.id,...d.data()}));
   const [entries,donations]=await Promise.all([get('entries'),get('donations')]);
   return {entries,donations};
+}
+
+// ---- Admin corrections. Each one is logged with who did it and when. ----
+const logged=(t,snap,what)=>t.set(ref('private','log'),{list:[...(snap.data()?.list||[]),{at:Date.now(),by:user.email,what}]});
+export const adminLog=async()=>(await F.getDoc(ref('private','log'))).data()?.list||[];
+
+// Put a confirmed or rejected record back to pending, taking confirmed money out of the totals.
+export async function undoRecord(kind,id){
+  await F.runTransaction(db,async t=>{
+    const r=ref(kind,id),tr=ref('private','totals'),wr=ref('public','wishers');
+    const x=(await t.get(r)).data(),T=(await t.get(tr)).data()||{users:{},groups:{}},W=(await t.get(wr)).data()||{list:[]},L=await t.get(ref('private','log'));
+    if(!x||x.status==='pending')throw Error('This record is already pending. Refresh the page.');
+    if(x.status==='ok'){
+      const bad=()=>{throw Error('The totals do not match this record, so nothing was changed.')};
+      const key=kind==='entries'?x.uid:'ref:'+x.ref,phase=kind==='entries'?x.phase:x.at<Date.parse('2027-01-05T00:00+05:30')?'v':'d',u=T.users[key];
+      if(u){if(!(u[phase]>=x.amt))bad();u[phase]-=x.amt;if(!u.v&&!u.d)delete T.users[key]}
+      else{if(kind==='entries'||!((T.extra||0)>=x.amt))bad();T.extra-=x.amt}
+      if(kind==='entries'&&x.phase==='d'){if(!(T.groups[x.group]>=x.amt))bad();T.groups[x.group]-=x.amt;if(!T.groups[x.group])delete T.groups[x.group]}
+      if(kind==='donations'&&W.list.some(w=>w.id===id))t.set(wr,{list:W.list.filter(w=>w.id!==id)});
+      t.set(tr,T);t.set(ref('public','board'),boardFrom(T));
+    }
+    t.update(r,{status:'pending'});
+    logged(t,L,`Undid ${x.status==='ok'?'confirmation':'rejection'}: Rs. ${money(x.amt)}, ${x.name}${kind==='entries'?' ('+x.reg+')':' (donation)'}`);
+  });
+}
+
+// Free a number that the wrong account registered.
+export async function releaseNumber(reg,confirmOwner){
+  const r=ref('regs',reg.replaceAll('/','-')),uid=(await F.getDoc(r)).data()?.uid;
+  if(!uid)throw Error('No account has registered '+reg+'.');
+  if((await list('uid',uid)).some(e=>e.status!=='rejected'))throw Error('This account still has pending or confirmed submissions. Undo and reject them first.');
+  const p=(await F.getDoc(ref('students',uid))).data()||{};
+  if(!confirmOwner(p))return false;
+  await F.runTransaction(db,async t=>{
+    const L=await t.get(ref('private','log'));
+    t.delete(r);t.delete(ref('students',uid));
+    logged(t,L,`Released ${reg}, was held by ${p.name||'?'} (${p.email||uid})`);
+  });
+  return true;
+}
+
+export async function removeWisher(id){
+  await F.runTransaction(db,async t=>{
+    const wr=ref('public','wishers'),dr=ref('donations',id);
+    const W=(await t.get(wr)).data()||{list:[]},d=await t.get(dr),L=await t.get(ref('private','log'));
+    const w=W.list.find(x=>x.id===id);if(!w)return;
+    t.set(wr,{list:W.list.filter(x=>x.id!==id)});
+    if(d.exists())t.update(dr,{show:false});
+    logged(t,L,'Removed well-wisher name: '+w.n);
+  });
+}
+
+// ---- Expenses. Kept under private/, so only admins can read them. ----
+export const expenses=async()=>(await F.getDoc(ref('private','expenses'))).data()?.list||[];
+export const receipt=async id=>(await F.getDoc(ref('private','receipt-'+id))).data()?.img;
+export async function addExpense(x,img){
+  const id=F.doc(F.collection(db,'private')).id,er=ref('private','expenses');
+  await F.runTransaction(db,async t=>{
+    const all=(await t.get(er)).data()?.list||[];
+    if(img)t.set(ref('private','receipt-'+id),{img});
+    t.set(er,{list:[...all,{...x,id,receipt:!!img,by:user.email,at:Date.now()}]});
+  });
+}
+export async function deleteExpense(id){
+  const er=ref('private','expenses');
+  await F.runTransaction(db,async t=>{
+    const all=(await t.get(er)).data()?.list||[],L=await t.get(ref('private','log')),x=all.find(e=>e.id===id);
+    if(!x)return;
+    t.set(er,{list:all.filter(e=>e.id!==id)});t.delete(ref('private','receipt-'+id));
+    logged(t,L,`Deleted expense: Rs. ${money(x.amt)}, ${x.what} (${x.date})`);
+  });
 }

@@ -208,7 +208,7 @@ async function draw(){
         </div>
       </div>`).join('')}
     `);
-    if(my==seq)adminTools(m.querySelector('.narrow'),save);
+    if(my==seq)adminTools(m.querySelector('.narrow'),{save,mid,redraw:draw});
   }
 
   else if(v=='tier'){
