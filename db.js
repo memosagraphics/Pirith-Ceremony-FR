@@ -74,7 +74,7 @@ export async function decideDonation(id,ok){
     if(d.status!=='pending')return;
     if(ok){
       // An invited donation counts for that student, in the phase it was sent.
-      if(ROSTER[d.ref]){const u=T.users['ref:'+d.ref]||={name:ROSTER[d.ref],reg:d.ref,v:0,d:0};u[d.at<Date.parse('2027-01-05T00:00+05:30')?'v':'d']+=d.amt}
+      if(ROSTER[d.ref]){const u=T.users['ref:'+d.ref]||={name:ROSTER[d.ref],reg:d.ref,v:0,d:0};u[d.at<Date.parse('2027-01-04T00:00+05:30')?'v':'d']+=d.amt}
       else T.extra=(T.extra||0)+d.amt;
       if(d.show)t.set(wr,{list:[...W.list,{id,n:d.name}]});
       t.set(tr,T);t.set(ref('public','board'),boardFrom(T));
@@ -115,7 +115,7 @@ export async function undoRecord(kind,id){
     if(!x||x.status==='pending')throw Error('This record is already pending. Refresh the page.');
     if(x.status==='ok'){
       const bad=()=>{throw Error('The totals do not match this record, so nothing was changed.')};
-      const key=kind==='entries'?x.uid:'ref:'+x.ref,phase=kind==='entries'?x.phase:x.at<Date.parse('2027-01-05T00:00+05:30')?'v':'d',u=T.users[key];
+      const key=kind==='entries'?x.uid:'ref:'+x.ref,phase=kind==='entries'?x.phase:x.at<Date.parse('2027-01-04T00:00+05:30')?'v':'d',u=T.users[key];
       if(u){if(!(u[phase]>=x.amt))bad();u[phase]-=x.amt;if(!u.v&&!u.d)delete T.users[key]}
       else{if(kind==='entries'||!((T.extra||0)>=x.amt))bad();T.extra-=x.amt}
       if(kind==='entries'&&x.phase==='d'){if(!(T.groups[x.group]>=x.amt))bad();T.groups[x.group]-=x.amt;if(!T.groups[x.group])delete T.groups[x.group]}

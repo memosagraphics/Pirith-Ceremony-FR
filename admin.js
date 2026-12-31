@@ -2,7 +2,7 @@
 import * as D from './db.js';
 import {ROSTER} from './roster.js';
 const STATUS={ok:'Confirmed',pending:'Pending',rejected:'Not approved'};
-const PHASE2=Date.parse('2027-01-05T00:00+05:30'),WEEK=7*864e5;
+const PHASE2=Date.parse('2027-01-04T00:00+05:30'),WEEK=7*864e5;
 const when=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Colombo'});
 const day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Colombo'});
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Colombo'});

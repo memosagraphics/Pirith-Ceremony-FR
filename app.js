@@ -111,7 +111,7 @@ function home(){
 
 <section class="sec"><div class="cols">${card('photo2.jpg','vac','Vacation','Phase 1: collections from relatives and neighbours.')}${card('photo3.jpg','area','Area visits','Phase 2: your own total from designated areas.')}${card('photo1.jpg','groups','Body group race','18 groups climbing together.')}</div></section>
 
-<section class="sec cream"><div class="cols"><div><h2>Our calendar</h2><p><span class="big">${days}</span> <span>days left</span></p></div><div><p><b>Phase 1: Vacation</b><br>18 Dec 2026 – 3 Jan 2027</p><p><b>Phase 2: Body group visits</b><br>5 – 25 Jan 2027</p><p class="mut">Designated areas for body groups will be announced later.</p><button class="go" id="ics">Add to my calendar</button></div></div></section>`;
+<section class="sec cream"><div class="cols"><div><h2>Our calendar</h2><p><span class="big">${days}</span> <span>days left</span></p></div><div><p><b>Phase 1: Vacation</b><br>18 Dec 2026 – 3 Jan 2027</p><p><b>Phase 2: Body group visits</b><br>4 – 25 Jan 2027</p><p class="mut">Designated areas for body groups will be announced later.</p><button class="go" id="ics">Add to my calendar</button></div></div></section>`;
 }
 
 const login=t=>`<div class="card pad center"><h2>${t}</h2><div class="only">This section is only for FMS and FDS students (Faculty of Medical Sciences and Faculty of Dental Sciences), USJ.<br>Not a student? <a href="#donate">Donate here</a>.</div><p>One tap, no new password.</p><button class="go wide" id="in">Continue with Google</button></div>`;
