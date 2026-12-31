@@ -4,6 +4,7 @@ import {ROSTER} from './roster.js';
 import {FAQ} from './faq.js';
 import * as N from './donate.js';
 import {adminTools} from './admin.js';
+import {askFeedback} from './feedback.js';
 
 const m=document.getElementById('m'),$=i=>document.getElementById(i);
 const EMPTY={total:0,vac:[],area:[],groups:[]};
@@ -87,6 +88,17 @@ const icon=p=>`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
 
 const rows=r=>r.map((e,i)=>`${i==0?'<p class="group">Top 20</p>':i==20?'<p class="group">Everyone else</p>':''}<div class="row rank${i<20?' top':''}"><i>${i+1}</i><span>${esc(e.n)}</span><b>Rs. ${e.m}</b></div>`).join('')||'<div class="card pad center"><p>No one is on the board yet.</p></div>';
 
+// One list for students: each person's vacation and area visit money added together.
+function students(){
+  const by={};
+  for(const e of [...board.vac,...board.area]){
+    const x=by[e.r||e.n]||={n:e.n,t:0};
+    x.n=e.n;
+    x.t+=Number(String(e.m).replace(/,/g,''))||0;
+  }
+  return Object.values(by).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n)).map(x=>({n:x.n,m:num(x.t)}));
+}
+
 const thanks='<div class="card pad center thanks"><h3>Thank you 🙏</h3><p>To everyone who is giving and collecting for our Pirith ceremony, we are truly grateful.</p></div>';
 
 const day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Colombo'});
@@ -118,7 +130,7 @@ function home(){
 
 <section class="sec cream"><div class="cols split"><div><h2>${actual<1e6?'Our target':'Our next target'}</h2><div class="big">Rs. ${num(next)}</div><div class="bar"><i style="width:${s?Math.max(2,Math.min(100,s/next*100)):0}%"></i></div><div class="tally"><div><span>Collected so far</span><b>Rs. ${num(s)}</b></div><div><span>Still to collect</span><b>Rs. ${num(Math.max(0,next-s))}</b></div></div><p><b>Rs. 1,000,000 is our minimum, not our limit.</b></p><p class="mut">Stretch goals: Rs. 1,250,000 and Rs. 1,500,000.</p></div><img loading="lazy" decoding="async" src="photo3.jpg" alt="Offerings to the monks"></div></section>${wave('var(--page)')}
 
-<section class="sec"><div class="cols">${card('photo2.jpg','vac','Vacation','Phase 1: collections from relatives and neighbours.')}${card('photo3.jpg','area','Area visits','Phase 2: your own total from designated areas.')}${card('photo1.jpg','groups','Body group race','18 groups climbing together.')}</div></section>
+<section class="sec"><div class="cols">${card('photo2.jpg','students','Student leaderboard','Your total from both phases, added together.')}${card('photo1.jpg','groups','Body group race','18 groups climbing together.')}</div></section>
 
 <section class="sec cream"><div class="cols"><div><h2>Our calendar</h2><p><span class="big">${days}</span> <span>days left</span></p></div><div><p><b>Phase 1: Vacation</b><br>18 Dec 2026 – 3 Jan 2027</p><p><b>Phase 2: Body group visits</b><br>4 – 25 Jan 2027</p><p class="mut">Designated areas for body groups will be announced later.</p><button class="go" id="ics">Add to my calendar</button></div></div></section>`;
 }
@@ -126,19 +138,21 @@ function home(){
 const login=t=>`<div class="card pad center"><h2>${t}</h2><div class="only">This section is only for FMS and FDS students (Faculty of Medical Sciences and Faculty of Dental Sciences), USJ.<br>Not a student? <a href="#donate">Donate here</a>.</div><p>One tap, no new password.</p><button class="go wide" id="in">Continue with Google</button></div>`;
 
 async function draw(){
-  const my=++seq,v=location.hash.slice(1)||'home',k=v.replace('-all','');
+  const my=++seq,h=location.hash.slice(1)||'home';
+  // Old Vacation and Area links now open the single student board.
+  const v=/^(vac|area)(-all)?$/.test(h)?'students':h,k=v.replace('-all','');
 
   document.querySelector('header').className=v=='home'?'':'solid';
 
-  const page=h=>my==seq&&(m.innerHTML=`<div class="narrow"><a class="btn" href="#${v.endsWith('-all')?k:['vac','area','groups'].includes(v)?'leaders':'home'}">← Back</a><br><br>${h}<p id="msg" role="status"></p></div>`);
+  const page=h=>my==seq&&(m.innerHTML=`<div class="narrow"><a class="btn" href="#${v.endsWith('-all')?k:['students','groups'].includes(v)?'leaders':'home'}">← Back</a><br><br>${h}<p id="msg" role="status"></p></div>`);
 
   if(v=='home')m.innerHTML=home();
 
-  else if(v=='leaders')page('<h2>Leaderboards</h2>'+[['vac','Vacation'],['area','Area visits'],['groups','Body group race']].map(([h,t])=>`<a class="row" href="#${h}"><b>${t}</b><span>→</span></a>`).join(''));
+  else if(v=='leaders')page('<h2>Leaderboards</h2>'+[['students','Student leaderboard'],['groups','Body group race']].map(([h,t])=>`<a class="row" href="#${h}"><b>${t}</b><span>→</span></a>`).join(''));
 
   else if(v=='groups')page('<h2>Body group race</h2>'+(board.groups.map((g,i)=>`<div class="row col"><span>${i+1}. ${esc(g.n)} <b>Rs. ${g.m}</b></span><div class="bar"><i style="width:${g.w}%"></i></div></div>`).join('')||'<div class="card pad center"><p>The race starts in Phase 2.</p></div>')+thanks);
 
-  else if(k=='vac'||k=='area')page(`<h2>${k=='vac'?'Vacation':'Area visit'} leaderboard</h2>${rows(board[k])}${thanks}`);
+  else if(k=='students')page(`<h2>Student leaderboard</h2>${rows(students())}${thanks}`);
 
   else if(v=='donate'){
     page(N.donatePage());
@@ -267,6 +281,8 @@ async function draw(){
   else location.hash='';
 
   translate();
+
+  if(['home','leaders','students','groups'].includes(v))askFeedback(translate);
 }
 
 async function send(){
@@ -299,6 +315,7 @@ async function send(){
   await draw();
 
   if($('msg'))$('msg').textContent='Sent! Waiting for approval.';
+  askFeedback(translate,true);
 }
 
 m.addEventListener('click',async e=>{

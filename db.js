@@ -173,3 +173,8 @@ export async function deleteExpense(id){
     logged(t,L,`Deleted expense: Rs. ${money(x.amt)}, ${x.what} (${x.date})`);
   });
 }
+
+// ---- One-time website feedback. One document per account, which cannot be changed. ----
+export const feedbackDone=async()=>(await F.getDoc(ref('feedback',user.uid))).exists();
+export const sendFeedback=(stars,text)=>F.setDoc(ref('feedback',user.uid),{email:user.email,stars,text,at:Date.now()});
+export const allFeedback=async()=>(await F.getDocs(F.collection(db,'feedback'))).docs.map(d=>d.data());

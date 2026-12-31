@@ -57,10 +57,12 @@ export function adminTools(box,{save,mid,redraw}){
         ${list.length?'<button class="wide" data-act="csvx">Download expenses (CSV)</button>':''}`,list];
     },
     async reports(){
-      const [all,ex,log]=await Promise.all([records(),D.expenses(),D.adminLog()]);
+      const [all,ex,log,fb]=await Promise.all([records(),D.expenses(),D.adminLog(),D.allFeedback().catch(()=>null)]);
+      const rated=(fb||[]).filter(f=>f.stars).sort((a,b)=>b.at-a.at),avg=rated.length?(rated.reduce((t,f)=>t+f.stars,0)/rated.length).toFixed(1):'-';
       const ok=all.filter(r=>r.status=='ok'),got=total(ok),spent=total(ex);
       return [`<div class="card pad gap stat-hero"><p class="mut">Real confirmed total (admins only)</p><div class="big">${rs(got)}</div><div class="tally"><div><span>Still pending</span><b>${rs(total(all.filter(r=>r.status=='pending')))}</b></div><div><span>Spent</span><b>${rs(spent)}</b></div></div><p>Left after expenses: <b>${rs(got-spent)}</b></p></div>
         <p class="group">Downloads</p>${[['csv','All records'],['students','Collected by student'],['groups','Collected by body group']].map(([a,t])=>`<button class="dl" data-act="${a}"><span>${t}<small>CSV file</small></span><i aria-hidden="true">↓</i></button>`).join('')}
+        <details><summary>Website feedback (${rated.length}, average ${avg} ★)</summary>${fb?rated.map(f=>`<div class="card pad line"><p><b>${'★'.repeat(f.stars)}</b> <span class="mut">${esc(f.email)}</span></p>${f.text?`<p>${esc(f.text)}</p>`:''}</div>`).join('')||'<p class="mut">No ratings yet.</p>':'<p class="mut">Publish the latest Firestore rules to collect feedback.</p>'}</details>
         <details><summary>Change history (${log.length})</summary>${[...log].reverse().slice(0,30).map(l=>`<div class="card pad line"><p>${esc(l.what)}</p><p class="mut">${when(l.at)} · ${esc(l.by)}</p></div>`).join('')||'<p class="mut">No changes yet.</p>'}${log.length?'<button class="wide" data-act="csvlog">Download history (CSV)</button>':''}</details>`,log];
     }
   };

@@ -11,8 +11,8 @@ export const FAQ=[
 "<b>Phase 1: Vacation (18 Dec 2026 – 3 Jan 2027).</b> Each of you collects from relatives and neighbours. This phase is organised through your <b>mentor group</b>, not your body group.<br><br><b>Phase 2: Body group visits (4 – 25 Jan 2027).</b> After the vacation, body groups visit designated areas and compete with each other to raise funds."
 ],
 [
-"Why are there three leaderboards?",
-"<b>Vacation:</b> individual totals from Phase 1.<br><b>Area visits:</b> individual totals from Phase 2.<br><b>Body group race:</b> combined totals of each body group in Phase 2."
+"What are the two leaderboards?",
+"<b>Student leaderboard:</b> your own total from both phases added together. Nothing resets when Phase 2 starts.<br><b>Body group race:</b> combined totals of each body group, starting in Phase 2."
 ],
 [
 "Can I submit at any time, and more than once?",
@@ -66,8 +66,8 @@ export const FAQ=[
 "<b>1 වන අදියර: නිවාඩුව (2026 දෙසැ. 18 – 2027 ජන. 3).</b> එක් එක් අය තමන්ගේ නෑදෑයන්ගෙන් සහ අසල්වැසියන්ගෙන් මුදල් එකතු කරයි. මෙම අදියර සංවිධානය වන්නේ ඔබේ <b>mentor group</b> හරහාය, body group හරහා නොවේ.<br><br><b>2 වන අදියර: බොඩි කණ්ඩායම් චාරිකා (2027 ජන. 4 – 25).</b> නිවාඩුවෙන් පසු, බොඩි කණ්ඩායම් නියමිත ප්‍රදේශවලට ගොස් අරමුදල් එකතු කිරීමට එකිනෙකා සමඟ තරග කරයි."
 ],
 [
-"ප්‍රමුඛ පුවරු තුනක් ඇත්තේ ඇයි?",
-"<b>නිවාඩුව:</b> 1 වන අදියරේ තනි පුද්ගල එකතුව.<br><b>ප්‍රදේශ චාරිකා:</b> 2 වන අදියරේ තනි පුද්ගල එකතුව.<br><b>බොඩි කණ්ඩායම් තරගය:</b> 2 වන අදියරේ එක් එක් බොඩි කණ්ඩායමේ මුළු එකතුව."
+"ප්‍රමුඛ පුවරු දෙක මොනවාද?",
+"<b>ශිෂ්‍ය ප්‍රමුඛ පුවරුව:</b> අදියර දෙකෙහිම ඔබේ තනි එකතුව. 2 වන අදියර ආරම්භ වන විට එය නැවත බිංදුවෙන් ආරම්භ නොවේ.<br><b>බොඩි කණ්ඩායම් තරගය:</b> 2 වන අදියරේ සිට එක් එක් බොඩි කණ්ඩායමේ මුළු එකතුව."
 ],
 [
 "ඕනෑම වෙලාවක, කිහිප වතාවක් යොමු කළ හැකිද?",
@@ -121,8 +121,8 @@ export const FAQ=[
 "<b>கட்டம் 1: விடுமுறை (18 டிச. 2026 – 3 ஜன. 2027).</b> ஒவ்வொருவரும் உறவினர்கள் மற்றும் அயலவர்களிடமிருந்து சேகரிக்கிறார்கள். இந்தக் கட்டம் உங்கள் body group மூலம் அல்ல, <b>mentor group</b> மூலம் ஒழுங்கமைக்கப்படுகிறது.<br><br><b>கட்டம் 2: குழு விஜயங்கள் (4 – 25 ஜன. 2027).</b> விடுமுறைக்குப் பின், body group கள் ஒதுக்கப்பட்ட பகுதிகளுக்குச் சென்று நிதி திரட்டுவதில் ஒன்றோடொன்று போட்டியிடும்."
 ],
 [
-"ஏன் மூன்று முன்னணிப் பட்டியல்கள்?",
-"<b>விடுமுறை:</b> கட்டம் 1 இன் தனிநபர் தொகைகள்.<br><b>பகுதி விஜயங்கள்:</b> கட்டம் 2 இன் தனிநபர் தொகைகள்.<br><b>குழுப் போட்டி:</b> கட்டம் 2 இல் ஒவ்வொரு body group இன் மொத்தத் தொகை."
+"இரண்டு முன்னணிப் பட்டியல்கள் எவை?",
+"<b>மாணவர் முன்னணிப் பட்டியல்:</b> இரு கட்டங்களிலும் உங்கள் மொத்தத் தொகை. கட்டம் 2 தொடங்கும்போது இது மீண்டும் பூஜ்ஜியமாகாது.<br><b>குழுப் போட்டி:</b> கட்டம் 2 முதல் ஒவ்வொரு body group இன் மொத்தத் தொகை."
 ],
 [
 "எப்போது வேண்டுமானாலும், பலமுறை சமர்ப்பிக்கலாமா?",

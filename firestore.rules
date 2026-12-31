@@ -27,6 +27,18 @@ service cloud.firestore {
     match /slips/{id} {
       allow read, delete: if admin();
     }
+    // Website feedback: one per account, never edited. Only admins can read them all.
+    match /feedback/{uid} {
+      allow get: if me(uid) || admin();
+      allow list: if admin();
+      allow create: if me(uid)
+        && request.resource.data.keys().hasOnly(['email','stars','text','at'])
+        && request.resource.data.keys().hasAll(['email','stars','text','at'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.stars is int && request.resource.data.stars >= 0 && request.resource.data.stars <= 5
+        && request.resource.data.text is string && request.resource.data.text.size() <= 600
+        && request.resource.data.at is int;
+    }
     match /students/{uid} {
       allow read: if me(uid) || admin();
       allow create: if me(uid)
