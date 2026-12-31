@@ -8,7 +8,7 @@ export const FAQ=[
 ],
 [
 "What are the two phases?",
-"<b>Phase 1: Vacation (18 Dec 2026 – 4 Jan 2027).</b> Each of you collects from relatives and neighbours. This phase is organised through your <b>mentor group</b>, not your body group.<br><br><b>Phase 2: Body group visits (5 – 25 Jan 2027).</b> After the vacation, body groups visit designated areas and compete with each other to raise funds."
+"<b>Phase 1: Vacation (18 Dec 2026 – 3 Jan 2027).</b> Each of you collects from relatives and neighbours. This phase is organised through your <b>mentor group</b>, not your body group.<br><br><b>Phase 2: Body group visits (5 – 25 Jan 2027).</b> After the vacation, body groups visit designated areas and compete with each other to raise funds."
 ],
 [
 "Why are there three leaderboards?",
@@ -63,7 +63,7 @@ export const FAQ=[
 ],
 [
 "අදියර දෙක මොනවාද?",
-"<b>1 වන අදියර: නිවාඩුව (2026 දෙසැ. 18 – 2027 ජන. 4).</b> එක් එක් අය තමන්ගේ නෑදෑයන්ගෙන් සහ අසල්වැසියන්ගෙන් මුදල් එකතු කරයි. මෙම අදියර සංවිධානය වන්නේ ඔබේ <b>mentor group</b> හරහාය, body group හරහා නොවේ.<br><br><b>2 වන අදියර: බොඩි කණ්ඩායම් චාරිකා (2027 ජන. 5 – 25).</b> නිවාඩුවෙන් පසු, බොඩි කණ්ඩායම් නියමිත ප්‍රදේශවලට ගොස් අරමුදල් එකතු කිරීමට එකිනෙකා සමඟ තරග කරයි."
+"<b>1 වන අදියර: නිවාඩුව (2026 දෙසැ. 18 – 2027 ජන. 3).</b> එක් එක් අය තමන්ගේ නෑදෑයන්ගෙන් සහ අසල්වැසියන්ගෙන් මුදල් එකතු කරයි. මෙම අදියර සංවිධානය වන්නේ ඔබේ <b>mentor group</b> හරහාය, body group හරහා නොවේ.<br><br><b>2 වන අදියර: බොඩි කණ්ඩායම් චාරිකා (2027 ජන. 5 – 25).</b> නිවාඩුවෙන් පසු, බොඩි කණ්ඩායම් නියමිත ප්‍රදේශවලට ගොස් අරමුදල් එකතු කිරීමට එකිනෙකා සමඟ තරග කරයි."
 ],
 [
 "ප්‍රමුඛ පුවරු තුනක් ඇත්තේ ඇයි?",
@@ -118,7 +118,7 @@ export const FAQ=[
 ],
 [
 "இரண்டு கட்டங்கள் என்ன?",
-"<b>கட்டம் 1: விடுமுறை (18 டிச. 2026 – 4 ஜன. 2027).</b> ஒவ்வொருவரும் உறவினர்கள் மற்றும் அயலவர்களிடமிருந்து சேகரிக்கிறார்கள். இந்தக் கட்டம் உங்கள் body group மூலம் அல்ல, <b>mentor group</b> மூலம் ஒழுங்கமைக்கப்படுகிறது.<br><br><b>கட்டம் 2: குழு விஜயங்கள் (5 – 25 ஜன. 2027).</b> விடுமுறைக்குப் பின், body group கள் ஒதுக்கப்பட்ட பகுதிகளுக்குச் சென்று நிதி திரட்டுவதில் ஒன்றோடொன்று போட்டியிடும்."
+"<b>கட்டம் 1: விடுமுறை (18 டிச. 2026 – 3 ஜன. 2027).</b> ஒவ்வொருவரும் உறவினர்கள் மற்றும் அயலவர்களிடமிருந்து சேகரிக்கிறார்கள். இந்தக் கட்டம் உங்கள் body group மூலம் அல்ல, <b>mentor group</b> மூலம் ஒழுங்கமைக்கப்படுகிறது.<br><br><b>கட்டம் 2: குழு விஜயங்கள் (5 – 25 ஜன. 2027).</b> விடுமுறைக்குப் பின், body group கள் ஒதுக்கப்பட்ட பகுதிகளுக்குச் சென்று நிதி திரட்டுவதில் ஒன்றோடொன்று போட்டியிடும்."
 ],
 [
 "ஏன் மூன்று முன்னணிப் பட்டியல்கள்?",
