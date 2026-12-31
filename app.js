@@ -1,4 +1,3 @@
-
 import * as D from './db.js';
 import {L,ICS} from './words.js';
 import {ROSTER} from './roster.js';
@@ -49,19 +48,29 @@ function translate(){
   }
 }
 
-// Progressive deduction calculation.
+// Progressive deduction calculation: 6% on the first Rs. 100,000,
+// increasing evenly across 12 bands to a maximum deduction of 15%.
+const DEDUCTION_CONFIG = {
+  bandSize: 100000,
+  bandCount: 12,
+  startRate: 0.06,
+  maxRate: 0.15
+};
+
 function calculateAdjustedProgress(total){
+  const {bandSize,bandCount,startRate,maxRate}=DEDUCTION_CONFIG;
   let remaining=Math.max(0,Number(total)||0);
   let adjusted=0;
+  const rateStep=(maxRate-startRate)/(bandCount-1);
 
-  for(let band=0;band<12&&remaining>0;band++){
-    const amount=Math.min(100000,remaining);
-    const rate=Math.min(0.24,0.03+band*(0.21/11));
+  for(let band=0;band<bandCount&&remaining>0;band++){
+    const amount=Math.min(bandSize,remaining);
+    const rate=startRate+band*rateStep;
     adjusted+=amount*(1-rate);
     remaining-=amount;
   }
 
-  if(remaining>0)adjusted+=remaining*0.76;
+  if(remaining>0)adjusted+=remaining*(1-maxRate);
 
   return Math.floor(adjusted);
 }
