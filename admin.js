@@ -16,6 +16,8 @@ let tab='approve';
 
 export function adminTools(box,{save,mid,redraw}){
   if(!box)return;
+  // Opening this page applies any anonymous choices made since the last approval.
+  D.syncBoard().catch(console.error);
   const csv=(name,rows)=>save(`pirith-${name}-${today()}.csv`,new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));
 
   // The approval list built by app.js becomes the first tab.

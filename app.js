@@ -101,17 +101,17 @@ const save=(name,blob)=>{
 const wave=c=>`<svg class="wave" style="color:${c}" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30C200 70 420 0 650 20s380 40 550 5V60H0Z"/></svg>`;
 const icon=p=>`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
 
-const rows=r=>r.map((e,i)=>`${i==0?'<p class="group">Top 20</p>':i==20?'<p class="group">Everyone else</p>':''}<div class="row rank${i<20?' top':''}"><i>${i+1}</i><span>${esc(e.n)}</span><b>Rs. ${e.m}</b></div>`).join('')||'<div class="card pad center"><p>No one is on the board yet.</p></div>';
+const rows=r=>r.map((e,i)=>`${i==0?'<p class="group">Top 20</p>':i==20?'<p class="group">Everyone else</p>':''}<div class="row rank${i<20?' top':''}"><i>${i+1}</i><span>${esc(e.n)}${e.h?' <small class="tag">Hidden from others</small>':''}</span><b>Rs. ${e.m}</b></div>`).join('')||'<div class="card pad center"><p>No one is on the board yet.</p></div>';
 
 // One list for students: each person's vacation and area visit money added together.
-function students(){
+function students(source){
   const by={};
-  for(const e of [...board.vac,...board.area]){
-    const x=by[e.r||e.n]||={n:e.n,t:0};
+  for(const e of [...source.vac,...source.area]){
+    const x=by[e.r||e.k||e.n]||={n:e.n,h:e.h,t:0};
     x.n=e.n;
     x.t+=Number(String(e.m).replace(/,/g,''))||0;
   }
-  return Object.values(by).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n)).map(x=>({n:x.n,m:num(x.t)}));
+  return Object.values(by).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n)).map(x=>({n:x.n,h:x.h,m:num(x.t)}));
 }
 
 const thanks='<div class="card pad center thanks"><h3>Thank you 🙏</h3><p>To everyone who is giving and collecting for our Pirith ceremony, we are truly grateful.</p></div>';
@@ -167,7 +167,12 @@ async function draw(){
 
   else if(v=='groups')page('<h2>Body group race</h2>'+(board.groups.map((g,i)=>`<div class="row col"><span>${i+1}. ${esc(g.n)} <b>Rs. ${g.m}</b></span><div class="bar"><i style="width:${g.w}%"></i></div></div>`).join('')||'<div class="card pad center"><p>The race starts in Phase 2.</p></div>')+thanks);
 
-  else if(k=='students')page(`<h2>Student leaderboard</h2>${rows(students())}${thanks}`);
+  else if(k=='students'){
+    const show=source=>page(`<h2>Student leaderboard</h2>${rows(students(source))}${thanks}`);
+    show(board);
+    // Admins also see the names that are hidden from everyone else.
+    if(D.isAdmin?.()&&D.authReady)D.adminBoard().then(full=>{if(my==seq){show(full);translate()}}).catch(console.error);
+  }
 
   else if(v=='donate'){
     page(N.donatePage());
@@ -275,12 +280,13 @@ async function draw(){
         <button id="out">Sign out</button>
         ${D.isAdmin()?'<a class="btn go" href="#admin">Approve requests</a>':''}
       </div>
+      ${p?`<label class="tick"><input id="anon" type="checkbox"${p.anon?' checked':''}> Show me as Anonymous on the leaderboard</label>`:''}
       ${p?`<details><summary>Change the name on the leaderboard</summary><input id="name" maxlength="100" value="${esc(p.name)}"><button class="wide" id="ren">Save name</button></details>`:''}
     </div>
 
     <div class="card pad gap">
       <h2>Submit today’s collection</h2>
-      ${p?'':'<label>Registration number<input id="reg" placeholder="MED/xxx/36, DEN/xxxx or HB/xxx"></label><label>Name on the leaderboard<input id="name" maxlength="100"></label>'}
+      ${p?'':'<label>Registration number<input id="reg" placeholder="MED/xxx/36, DEN/xxxx or HB/xxx"></label><label>Name on the leaderboard<input id="name" maxlength="100"></label><label class="tick"><input id="anon0" type="checkbox"> Show me as Anonymous on the leaderboard</label>'}
       <label>Phase<select id="ph"><option value="v">Phase 1: Vacation</option><option value="d">Phase 2: Body group visits</option></select></label>
       <label id="gw" hidden>Your body group<select id="g"><option value="0">Choose</option>${[...Array(18)].map((_,i)=>`<option>${i+1}</option>`).join('')}</select></label>
       <label>Amount (Rs.)<input id="amt" type="number" min="1" inputmode="numeric"></label>
@@ -321,7 +327,7 @@ async function send(){
   if(!D.profile){
     if(!ROSTER[reg])throw Error('Enter a number from the batch list, like MED/xxx/36, DEN/xxxx or HB/xxx.');
 
-    await D.register(reg,val('name')||ROSTER[reg]).catch(x=>{
+    await D.register(reg,val('name')||ROSTER[reg],$('anon0').checked).catch(x=>{
       throw Error('Could not register this number. It may already be taken. Contact the organiser. ('+x.code+')');
     });
   }
@@ -394,6 +400,22 @@ m.addEventListener('click',async e=>{
 
   busy();
   b.disabled=false;
+});
+
+m.addEventListener('change',async e=>{
+  const box=e.target;
+  if(box.id!='anon')return;
+  box.disabled=true;
+  try{
+    await D.setAnon(box.checked);
+    $('msg').textContent='Saved. The leaderboard updates after the organiser’s next check.';
+  }catch(x){
+    console.error(x);
+    box.checked=!box.checked;
+    $('msg').textContent='Could not save this. Please try again later.';
+  }
+  box.disabled=false;
+  translate();
 });
 
 m.addEventListener('input',e=>{

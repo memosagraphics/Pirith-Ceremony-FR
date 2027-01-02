@@ -51,6 +51,10 @@ export const FAQ=[
 "Yes. Open <b>Submit</b> and tap <b>Change the name on the leaderboard</b>. The board updates after your next approved submission."
 ],
 [
+"Can I hide my name on the leaderboard?",
+"Yes. Open <b>Submit</b> and switch on <b>Show me as Anonymous on the leaderboard</b>. Others see your amount but not your name or number. The organisers can still see who you are. Switch it off whenever you want your name back. The change appears after the organiser next checks the site."
+],
+[
 "Sign-in is not working. What can I do?",
 "Open pcfr.online directly in Chrome or Safari, not inside WhatsApp or another app, and try again."
 ]
@@ -106,6 +110,10 @@ export const FAQ=[
 "ඔව්. <b>යොමු කරන්න</b> පිටුවට ගොස් <b>Change the name on the leaderboard</b> ඔබන්න. ඔබේ ඊළඟ අනුමත යොමු කිරීමෙන් පසු පුවරුව යාවත්කාලීන වේ."
 ],
 [
+"ප්‍රමුඛ පුවරුවේ මගේ නම සැඟවිය හැකිද?",
+"ඔව්. <b>යොමු කරන්න</b> පිටුවට ගොස් <b>Show me as Anonymous on the leaderboard</b> සක්‍රිය කරන්න. අනෙක් අයට ඔබේ මුදල පෙනේ, නම හෝ අංකය නොපෙනේ. සංවිධායකයින්ට ඔබ කවුදැයි පෙනේ. නම නැවත පෙන්වීමට ඕනෑම වෙලාවක එය අක්‍රිය කරන්න. සංවිධායක ඊළඟට අඩවිය පරීක්ෂා කළ පසු වෙනස දිස්වේ."
+],
+[
 "Sign in වෙන්න බැරි නම් මොකද කරන්නේ?",
 "WhatsApp හෝ වෙනත් app එකක් ඇතුළෙන් නොව, Chrome හෝ Safari වලින් කෙලින්ම pcfr.online විවෘත කර නැවත උත්සාහ කරන්න."
 ]
@@ -159,6 +167,10 @@ export const FAQ=[
 [
 "பட்டியலில் எனது பெயரை மாற்றலாமா?",
 "ஆம். <b>சமர்ப்பிக்க</b> பக்கத்தைத் திறந்து <b>Change the name on the leaderboard</b> ஐ அழுத்தவும். உங்கள் அடுத்த அனுமதிக்கப்பட்ட சமர்ப்பிப்புக்குப் பின் பட்டியல் புதுப்பிக்கப்படும்."
+],
+[
+"முன்னணிப் பட்டியலில் என் பெயரை மறைக்க முடியுமா?",
+"ஆம். <b>சமர்ப்பிக்க</b> பக்கத்தில் <b>Show me as Anonymous on the leaderboard</b> ஐ இயக்கவும். மற்றவர்களுக்கு உங்கள் தொகை தெரியும், பெயரும் எண்ணும் தெரியாது. ஒழுங்கமைப்பாளர்களுக்கு நீங்கள் யார் என்று தெரியும். பெயரை மீண்டும் காட்ட எப்போது வேண்டுமானாலும் அணைக்கலாம். ஒழுங்கமைப்பாளர் அடுத்து சரிபார்த்த பின் மாற்றம் தெரியும்."
 ],
 [
 "உள்நுழைய முடியாவிட்டால் என்ன செய்வது?",

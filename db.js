@@ -30,8 +30,8 @@ export const myEntries=()=>list('uid',user.uid);
 export const pending=()=>list('status','pending');
 export const proof=async id=>(await F.getDoc(ref('proofs',id))).data()?.img;
 // First submission locks the name and number to this Google account.
-export async function register(reg,name){
-  const key=reg.replaceAll('/','-'),p={reg,regKey:key,name,email:user.email},b=F.writeBatch(db);
+export async function register(reg,name,anon=false){
+  const key=reg.replaceAll('/','-'),p={reg,regKey:key,name,email:user.email,anon},b=F.writeBatch(db);
   b.set(ref('students',user.uid),p);b.set(ref('regs',key),{uid:user.uid});await b.commit();profile=p;
 }
 export async function rename(name){await F.updateDoc(ref('students',user.uid),{name});profile={...profile,name}}
@@ -59,15 +59,33 @@ export async function invited(){
 }
 export const pendingDonations=async()=>(await F.getDocs(F.query(F.collection(db,'donations'),F.where('status','==','pending')))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
 // Public leaderboards and total, built from the private totals.
-function boardFrom(T){
+// Numbers of the students who chose to be anonymous. Only admins can read this list.
+const hidden=async()=>new Set((await F.getDocs(F.query(F.collection(db,'students'),F.where('anon','==',true)))).docs.map(d=>d.data().reg));
+export async function setAnon(anon){await F.updateDoc(ref('students',user.uid),{anon});profile={...profile,anon}}
+// Apply the latest choices to the public leaderboard.
+export async function syncBoard(){
+  const hide=await hidden();
+  await F.runTransaction(db,async t=>{const T=(await t.get(ref('private','totals'))).data();if(T)t.set(ref('public','board'),boardFrom(T,hide))});
+}
+// Admin only: the leaderboard with every name, marking those hidden from others.
+export async function adminBoard(){
+  const [hide,T]=await Promise.all([hidden(),F.getDoc(ref('private','totals'))]);
+  return boardFrom(T.data()||{users:{},groups:{}},hide,true);
+}
+// A hidden student's name and number are left out of the public board altogether.
+function boardFrom(T,hide,full){
   // One row per student: their own entries and donations they invited are added together.
-  const rank=k=>{const by={};for(const [id,u] of Object.entries(T.users)){const r=by[u.reg||id]||={name:u.name,reg:u.reg,v:0,d:0};r.v+=u.v;r.d+=u.d;if(!id.startsWith('ref:'))r.name=u.name}
-    return Object.values(by).filter(u=>u[k]).sort((a,b)=>b[k]-a[k]||a.name.localeCompare(b.name)).map(u=>({n:u.name,r:u.reg||'',m:money(u[k])}))};
+  const by={};
+  for(const [id,u] of Object.entries(T.users)){const r=by[u.reg||id]||={name:u.name,reg:u.reg,v:0,d:0};r.v+=u.v;r.d+=u.d;if(!id.startsWith('ref:'))r.name=u.name}
+  // k lets the site add one anonymous person's two phases together without knowing who it is.
+  const all=Object.values(by).map((u,i)=>!hide.has(u.reg)?u:full?{...u,h:true}:{name:'Anonymous',k:'a'+i,v:u.v,d:u.d});
+  const rank=k=>all.filter(u=>u[k]).sort((a,b)=>b[k]-a[k]||a.name.localeCompare(b.name)).map(u=>({n:u.name,...(u.k?{k:u.k}:{r:u.reg||''}),...(u.h?{h:true}:{}),m:money(u[k])}));
   const g=Object.entries(T.groups).sort((a,b)=>b[1]-a[1]),max=g[0]?.[1];
   const sum=Object.values(T.users).reduce((s,u)=>s+u.v+u.d,0)+(T.extra||0);
   return {total:Math.floor(sum),vac:rank('v'),area:rank('d'),groups:g.map(([n,a])=>({n:'Body group '+n,m:money(a),w:Math.round(a/max*100)}))};
 }
 export async function decideDonation(id,ok){
+  const hide=await hidden();
   await F.runTransaction(db,async t=>{
     const dr=ref('donations',id),tr=ref('private','totals'),wr=ref('public','wishers');
     const d=(await t.get(dr)).data(),T=(await t.get(tr)).data()||{users:{},groups:{}},W=(await t.get(wr)).data()||{list:[]};
@@ -77,12 +95,13 @@ export async function decideDonation(id,ok){
       if(ROSTER[d.ref]){const u=T.users['ref:'+d.ref]||={name:ROSTER[d.ref],reg:d.ref,v:0,d:0};u[d.at<Date.parse('2027-01-04T00:00+05:30')?'v':'d']+=d.amt}
       else T.extra=(T.extra||0)+d.amt;
       if(d.show)t.set(wr,{list:[...W.list,{id,n:d.name}]});
-      t.set(tr,T);t.set(ref('public','board'),boardFrom(T));
+      t.set(tr,T);t.set(ref('public','board'),boardFrom(T,hide));
     }
     t.update(dr,{status:ok?'ok':'rejected'});
   });
 }
 export async function decide(id,ok){
+  const hide=await hidden();
   await F.runTransaction(db,async t=>{
     const er=ref('entries',id),tr=ref('private','totals'),e=(await t.get(er)).data(),T=(await t.get(tr)).data()||{users:{},groups:{}};
     if(e.status!=='pending')return;
@@ -90,7 +109,7 @@ export async function decide(id,ok){
       const u=T.users[e.uid]||={v:0,d:0};u.name=e.name;u.reg=e.reg;u[e.phase]+=e.amt;
       if(e.phase==='d')T.groups[e.group]=(T.groups[e.group]||0)+e.amt;
       t.set(tr,T);
-      t.set(ref('public','board'),boardFrom(T));
+      t.set(ref('public','board'),boardFrom(T,hide));
     }
     t.update(er,{status:ok?'ok':'rejected'});
   });
@@ -109,6 +128,7 @@ export const adminLog=async()=>(await F.getDoc(ref('private','log'))).data()?.li
 
 // Put a confirmed or rejected record back to pending, taking confirmed money out of the totals.
 export async function undoRecord(kind,id){
+  const hide=await hidden();
   await F.runTransaction(db,async t=>{
     const r=ref(kind,id),tr=ref('private','totals'),wr=ref('public','wishers');
     const x=(await t.get(r)).data(),T=(await t.get(tr)).data()||{users:{},groups:{}},W=(await t.get(wr)).data()||{list:[]},L=await t.get(ref('private','log'));
@@ -120,7 +140,7 @@ export async function undoRecord(kind,id){
       else{if(kind==='entries'||!((T.extra||0)>=x.amt))bad();T.extra-=x.amt}
       if(kind==='entries'&&x.phase==='d'){if(!(T.groups[x.group]>=x.amt))bad();T.groups[x.group]-=x.amt;if(!T.groups[x.group])delete T.groups[x.group]}
       if(kind==='donations'&&W.list.some(w=>w.id===id))t.set(wr,{list:W.list.filter(w=>w.id!==id)});
-      t.set(tr,T);t.set(ref('public','board'),boardFrom(T));
+      t.set(tr,T);t.set(ref('public','board'),boardFrom(T,hide));
     }
     t.update(r,{status:'pending'});
     logged(t,L,`Undid ${x.status==='ok'?'confirmation':'rejection'}: Rs. ${money(x.amt)}, ${x.name}${kind==='entries'?' ('+x.reg+')':' (donation)'}`);
