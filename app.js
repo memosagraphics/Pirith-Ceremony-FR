@@ -1,4 +1,3 @@
-
 import * as D from './db.js';
 import {L,ICS} from './words.js';
 import {ROSTER} from './roster.js';
@@ -51,31 +50,43 @@ function translate(){
 }
 
 // Progressive deduction calculation:
-// Starts at 8% for the first Rs. 100,000 and increases evenly
-// across 12 bands. At Rs. 1,200,000 collected, the total deduction
-// is Rs. 200,000 and adjusted progress is Rs. 1,000,000.
+// Starts at 8% for the first Rs. 100,000. The deduction rate then
+// rises gradually across 12 bands, with a steeper increase in later
+// bands. At Rs. 1,200,000 collected, total deductions equal Rs. 200,000
+// and adjusted progress reaches exactly Rs. 1,000,000.
 const DEDUCTION_CONFIG = {
   bandSize: 100000,
   bandCount: 12,
   startRate: 0.08,
-  endRate: 0.25333333333333335
+  progressionPower: 1.7587821210808774,
+  averageRate: 1/6
 };
 
 function calculateAdjustedProgress(total){
-  const {bandSize,bandCount,startRate,endRate}=DEDUCTION_CONFIG;
+  const {bandSize,bandCount,startRate,progressionPower,averageRate}=DEDUCTION_CONFIG;
   let remaining=Math.max(0,Number(total)||0);
   let adjusted=0;
-  const rateStep=(endRate-startRate)/(bandCount-1);
+
+  // Normalize the curve so the total deduction across 12 full bands
+  // is exactly 1/6 of Rs. 1,200,000 (Rs. 200,000).
+  let curveTotal=0;
+  for(let band=0;band<bandCount;band++){
+    curveTotal+=(band/(bandCount-1))**progressionPower;
+  }
+  const rateIncrease=(averageRate-startRate)*bandCount/curveTotal;
 
   for(let band=0;band<bandCount&&remaining>0;band++){
     const amount=Math.min(bandSize,remaining);
-    const rate=startRate+band*rateStep;
+    const rate=startRate+rateIncrease*(band/(bandCount-1))**progressionPower;
     adjusted+=amount*(1-rate);
     remaining-=amount;
   }
 
-  // Keep the final rate for any collection above Rs. 1,200,000.
-  if(remaining>0)adjusted+=remaining*(1-endRate);
+  // Keep the final progressive rate for any collection above Rs. 1,200,000.
+  if(remaining>0){
+    const finalRate=startRate+rateIncrease;
+    adjusted+=remaining*(1-finalRate);
+  }
 
   return Math.floor(adjusted);
 }
